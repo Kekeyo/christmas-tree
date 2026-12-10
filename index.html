@@ -100,13 +100,11 @@
 <div class="float-bar" id="floatBar">
   <div class="swatches" title="点击切换灯光色调，或开启自动渐变">
     <button class="swatch-dot active" data-idx="0" style="background: linear-gradient(135deg, #f5d77a, #b8871c);" title="暖金烛光 Warm Gold"></button>
-    <button class="swatch-dot" data-idx="1" style="background: linear-gradient(135deg, #3ba370, #133624);" title="极光松绿 Forest Aurora"></button>
-    <button class="swatch-dot" data-idx="2" style="background: linear-gradient(135deg, #6dc8ff, #153566);" title="冰雪蓝调 Frost Sapphire"></button>
-    <button class="swatch-dot" data-idx="3" style="background: linear-gradient(135deg, #ffffff, #d9cdb8);" title="冰雪象牙 Antique Cream"></button>
-    <button class="swatch-dot" data-idx="4" style="background: linear-gradient(135deg, #c9384a, #5c101a);" title="丝绒酒红 Velvet Crimson"></button>
-    <button class="swatch-dot" data-idx="5" style="background: linear-gradient(135deg, #ff9ec2, #7a2648);" title="玫瑰香槟 Rose Champagne"></button>
-    <button class="swatch-dot" data-idx="6" style="background: linear-gradient(135deg, #b482ff, #2a1859);" title="星空紫罗兰 Starlight Violet"></button>
-    <button class="swatch-dot" data-idx="7" style="background: linear-gradient(135deg, #52f0e3, #0f4552);" title="极光青碧 Glacier Teal"></button>
+    <button class="swatch-dot" data-idx="1" style="background: linear-gradient(135deg, #6dc8ff, #153566);" title="冰雪蓝调 Frost Sapphire"></button>
+    <button class="swatch-dot" data-idx="2" style="background: linear-gradient(135deg, #ffffff, #d9cdb8);" title="冰雪象牙 Antique Cream"></button>
+    <button class="swatch-dot" data-idx="3" style="background: linear-gradient(135deg, #c9384a, #5c101a);" title="丝绒酒红 Velvet Crimson"></button>
+    <button class="swatch-dot" data-idx="4" style="background: linear-gradient(135deg, #ff9ec2, #7a2648);" title="玫瑰香槟 Rose Champagne"></button>
+    <button class="swatch-dot" data-idx="5" style="background: linear-gradient(135deg, #b482ff, #2a1859);" title="星空紫罗兰 Starlight Violet"></button>
   </div>
   <div class="sep"></div>
   <button class="mini-btn active" id="autoCycleBtn">🌈 自动渐变</button>
@@ -183,47 +181,37 @@
     [0.312, 0.656], [0.472, 0.704]
   ].map(([x, y], i) => ({ x, y, phase: i * 1.4 }));
 
-  // 8 Luxury Gradient Palettes (Smoothly interpolated in real time!)
+  // 6 Luxury Gradient Palettes (Smoothly interpolated in real time!)
   const PALETTES = [
     { // 0: Warm Gold 暖金烛光
       bgCenter: [48, 36, 16],   bgEdge: [8, 12, 22],
       washTop:  [255, 208, 92], washBot: [195, 132, 32], washAlpha: 0.25,
       halo:     [255, 212, 108], spark: [255, 235, 160]
     },
-    { // 1: Forest Aurora 极光松绿
-      bgCenter: [18, 62, 44],   bgEdge: [5, 16, 14],
-      washTop:  [72, 225, 158], washBot: [20, 96, 64],   washAlpha: 0.27,
-      halo:     [130, 250, 195], spark: [185, 255, 220]
-    },
-    { // 2: Frost Sapphire 冰雪蓝调
+    { // 1: Frost Sapphire 冰雪蓝调
       bgCenter: [18, 46, 84],   bgEdge: [6, 12, 28],
       washTop:  [105, 202, 255], washBot: [28, 86, 175], washAlpha: 0.28,
       halo:     [140, 218, 255], spark: [205, 240, 255]
     },
-    { // 3: Antique Cream 冰雪象牙
+    { // 2: Antique Cream 冰雪象牙
       bgCenter: [54, 58, 68],   bgEdge: [12, 16, 26],
       washTop:  [255, 252, 242], washBot: [210, 228, 250], washAlpha: 0.23,
       halo:     [255, 250, 236], spark: [255, 255, 250]
     },
-    { // 4: Velvet Crimson 丝绒酒红
+    { // 3: Velvet Crimson 丝绒酒红
       bgCenter: [80, 18, 30],   bgEdge: [16, 6, 12],
       washTop:  [238, 68, 92],  washBot: [114, 24, 38],  washAlpha: 0.29,
       halo:     [255, 138, 125], spark: [255, 190, 170]
     },
-    { // 5: Rose Champagne 玫瑰香槟
+    { // 4: Rose Champagne 玫瑰香槟
       bgCenter: [76, 30, 56],   bgEdge: [18, 8, 18],
       washTop:  [255, 156, 196], washBot: [158, 52, 98], washAlpha: 0.28,
       halo:     [255, 178, 212], spark: [255, 218, 235]
     },
-    { // 6: Starlight Violet 星空紫罗兰
+    { // 5: Starlight Violet 星空紫罗兰
       bgCenter: [46, 24, 82],   bgEdge: [10, 7, 24],
       washTop:  [184, 132, 255], washBot: [78, 42, 158], washAlpha: 0.28,
       halo:     [202, 162, 255], spark: [230, 208, 255]
-    },
-    { // 7: Glacier Teal 极光青碧
-      bgCenter: [14, 64, 72],   bgEdge: [5, 18, 24],
-      washTop:  [82, 242, 228], washBot: [18, 118, 128], washAlpha: 0.27,
-      halo:     [128, 252, 240], spark: [195, 255, 248]
     }
   ];
 
