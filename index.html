@@ -3,63 +3,135 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎄 素描魔法圣诞树</title>
+<title>Merry Christmas · 素描魔法圣诞树</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
     width: 100%; height: 100%; overflow: hidden;
-    background: #080d18;
+    background: #f6f2ea;
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
     user-select: none;
   }
 
-  /* Full-screen ambient gradient backdrop that smoothly morphs with the 4 palettes */
-  #backdrop {
-    position: fixed; inset: 0; z-index: 1;
-    transition: background 1.2s ease;
-  }
-
-  /* Full-screen snow & stardust ambient canvas */
-  #bgCanvas {
-    position: fixed; inset: 0; width: 100%; height: 100%;
-    z-index: 2; pointer-events: none;
-  }
-
-  /* Centered pure Christmas Tree canvas */
-  .tree-stage {
-    position: fixed; inset: 0; z-index: 3;
-    display: flex; align-items: center; justify-content: center;
-    padding: 18px 18px 72px;
-  }
-  canvas#treeCanvas {
-    height: 100%;
-    max-width: 100%;
-    aspect-ratio: 3 / 4;
-    border-radius: 16px;
+  canvas#scene {
+    position: fixed; inset: 0; width: 100%; height: 100%; display: block;
     cursor: pointer;
-    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
-    transition: box-shadow 1.2s ease;
   }
 
-  /* Ultra-minimal floating bottom bar (only gradient dots + essential controls) */
+  /* Art-directed Luxury Calligraphy Header / Overlay */
+  .title-wrap {
+    position: fixed;
+    left: clamp(24px, 5vw, 72px);
+    top: 50%;
+    transform: translateY(-56%);
+    z-index: 10;
+    pointer-events: none;
+    max-width: min(34vw, 390px);
+    transition: opacity 1.2s ease, transform 1.2s ease;
+  }
+  .title-eyebrow {
+    font-family: "Cormorant Garamond", "Georgia", serif;
+    font-size: clamp(10px, 1vw, 12px);
+    letter-spacing: 4.5px;
+    text-transform: uppercase;
+    color: rgba(72, 58, 42, 0.72);
+    margin-bottom: 10px;
+    transition: color 1.4s ease;
+  }
+  .title-main {
+    font-family: "Great Vibes", "Brush Script MT", "Segoe Script", "Apple Chancery", cursive;
+    font-size: clamp(44px, 5.2vw, 76px);
+    font-weight: 400;
+    line-height: 1.06;
+    color: #2f261e;
+    text-shadow: 0 2px 10px rgba(70, 52, 32, 0.08);
+    transition: color 1.4s ease, text-shadow 1.4s ease;
+  }
+  .title-divider {
+    display: flex; align-items: center; gap: 10px;
+    margin: 14px 0 12px;
+    opacity: 0.7;
+  }
+  .title-divider span.line {
+    height: 1px; width: 52px;
+    background: linear-gradient(90deg, transparent, rgba(168, 132, 62, 0.8), transparent);
+  }
+  .title-divider span.star {
+    font-size: 12px; color: #c9a13b;
+  }
+  .title-sub {
+    font-family: "Cormorant Garamond", "Georgia", "Songti SC", serif;
+    font-style: italic;
+    font-size: clamp(13px, 1.25vw, 17px);
+    line-height: 1.65;
+    letter-spacing: 0.6px;
+    color: rgba(82, 68, 52, 0.78);
+    transition: color 1.4s ease;
+  }
+
+  /* Night illumination typography glow */
+  body.night .title-eyebrow {
+    color: rgba(255, 224, 152, 0.78);
+  }
+  body.night .title-main {
+    color: #fff8e6;
+    text-shadow:
+      0 0 16px rgba(255, 218, 128, 0.75),
+      0 0 42px rgba(255, 190, 95, 0.38);
+  }
+  body.night .title-sub {
+    color: rgba(235, 240, 255, 0.76);
+  }
+
+  /* Right-side subtle poetic edition stamp for balanced composition */
+  .side-stamp {
+    position: fixed;
+    right: clamp(24px, 4.5vw, 68px);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    pointer-events: none;
+    text-align: right;
+    font-family: "Cormorant Garamond", "Georgia", serif;
+    transition: color 1.4s ease, opacity 1.2s ease;
+    color: rgba(75, 62, 46, 0.52);
+  }
+  .side-stamp .year {
+    font-size: clamp(28px, 3vw, 44px);
+    font-weight: 400;
+    letter-spacing: 6px;
+    line-height: 1;
+  }
+  .side-stamp .note {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+  body.night .side-stamp {
+    color: rgba(255, 232, 182, 0.45);
+  }
+
+  /* Minimal floating bottom bar */
   .float-bar {
     position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
     z-index: 20;
     display: flex; align-items: center; gap: 10px;
     padding: 8px 14px; border-radius: 999px;
-    background: rgba(12, 16, 26, 0.58);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(14, 18, 28, 0.62);
+    border: 1px solid rgba(255, 235, 190, 0.18);
     backdrop-filter: blur(14px);
-    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.42);
     transition: opacity 0.35s ease;
   }
-  .float-bar:hover { opacity: 1 !important; }
-
   .swatches {
     display: flex; align-items: center; gap: 8px;
   }
   .swatch-dot {
-    width: 22px; height: 22px; border-radius: 50%;
+    width: 21px; height: 21px; border-radius: 50%;
     border: 2px solid rgba(255, 255, 255, 0.28);
     cursor: pointer;
     transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
@@ -68,36 +140,57 @@
   .swatch-dot.active {
     border-color: #ffffff;
     transform: scale(1.18);
-    box-shadow: 0 0 14px rgba(255, 255, 255, 0.65);
+    box-shadow: 0 0 14px rgba(255, 255, 255, 0.68);
   }
-
   .sep {
     width: 1px; height: 18px; background: rgba(255, 255, 255, 0.16);
   }
-
   .mini-btn {
     background: transparent; border: none;
-    color: rgba(255, 248, 235, 0.8);
+    color: rgba(255, 248, 235, 0.85);
     font-size: 12px; padding: 5px 10px; border-radius: 999px;
     cursor: pointer; white-space: nowrap;
     transition: all 0.2s ease;
   }
   .mini-btn:hover, .mini-btn.active {
-    background: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.15);
     color: #ffffff;
+  }
+
+  /* Responsive: move title gracefully to top on narrow/mobile screens */
+  @media (max-width: 980px) {
+    .side-stamp { display: none; }
+    .title-wrap {
+      left: 50%; top: 18px; transform: translateX(-50%);
+      text-align: center; max-width: 90vw;
+    }
+    .title-divider { justify-content: center; margin: 6px 0; }
+    .title-sub { display: none; }
+    .title-main { font-size: clamp(36px, 9vw, 54px); }
   }
 </style>
 </head>
 <body>
 
-<div id="backdrop"></div>
-<canvas id="bgCanvas"></canvas>
+<canvas id="scene"></canvas>
 
-<div class="tree-stage">
-  <canvas id="treeCanvas"></canvas>
+<div class="title-wrap">
+  <div class="title-eyebrow">WINTER WONDERLAND · EDITION</div>
+  <div class="title-main">Merry<br>Christmas</div>
+  <div class="title-divider">
+    <span class="line"></span>
+    <span class="star">✦</span>
+    <span class="line"></span>
+  </div>
+  <div class="title-sub">May the warmth of winter candlelight &amp; starlight stay with you always.</div>
 </div>
 
-<div class="float-bar" id="floatBar">
+<div class="side-stamp">
+  <div class="year">2026</div>
+  <div class="note">NOËL ATELIER</div>
+</div>
+
+<div class="float-bar">
   <div class="swatches" title="点击切换灯光色调，或开启自动渐变">
     <button class="swatch-dot active" data-idx="0" style="background: linear-gradient(135deg, #f5d77a, #b8871c);" title="暖金烛光 Warm Gold"></button>
     <button class="swatch-dot" data-idx="1" style="background: linear-gradient(135deg, #6dc8ff, #153566);" title="冰雪蓝调 Frost Sapphire"></button>
@@ -114,53 +207,87 @@
 
 <script>
 (() => {
-  const treeCanvas = document.getElementById('treeCanvas');
-  const ctx = treeCanvas.getContext('2d');
-  const bgCanvas = document.getElementById('bgCanvas');
-  const bgCtx = bgCanvas.getContext('2d');
-  const backdrop = document.getElementById('backdrop');
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
   const dots = Array.from(document.querySelectorAll('.swatch-dot'));
   const autoCycleBtn = document.getElementById('autoCycleBtn');
 
-  const AW = 768, AH = 1024;
-  treeCanvas.width = AW;
-  treeCanvas.height = AH;
-
   let VW = window.innerWidth, VH = window.innerHeight, dpr = 1;
-  function resizeBg() {
+  function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     VW = window.innerWidth;
     VH = window.innerHeight;
-    bgCanvas.width = VW * dpr;
-    bgCanvas.height = VH * dpr;
-    bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    canvas.width = VW * dpr;
+    canvas.height = VH * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-  window.addEventListener('resize', resizeBg);
-  resizeBg();
+  window.addEventListener('resize', resize);
+  resize();
 
-  // Offscreen buffers for organic sketch reveal (no getImageData -> 100% file:// safe)
-  const maskCanvas = document.createElement('canvas');
-  maskCanvas.width = AW; maskCanvas.height = AH;
-  const mCtx = maskCanvas.getContext('2d');
+  // Internal 3:4 artboard buffers for pixel-aligned 3-stage transition:
+  // 1) Pure Graphite Pencil Sketch -> 2) Botanical Watercolor -> 3) Candlelit Night (feathered seamlessly!)
+  const AW = 768, AH = 1024;
+  const hatchMask = document.createElement('canvas');
+  hatchMask.width = AW; hatchMask.height = AH;
+  const hmCtx = hatchMask.getContext('2d');
 
-  const workCanvas = document.createElement('canvas');
-  workCanvas.width = AW; workCanvas.height = AH;
-  const wCtx = workCanvas.getContext('2d');
+  const sketchBuf = document.createElement('canvas');
+  sketchBuf.width = AW; sketchBuf.height = AH;
+  const sbCtx = sketchBuf.getContext('2d');
 
-  const imgDraft = new Image();
+  const featheredNight = document.createElement('canvas');
+  featheredNight.width = AW; featheredNight.height = AH;
+  const fnCtx = featheredNight.getContext('2d');
+
+  const featheredPaper = document.createElement('canvas');
+  featheredPaper.width = AW; featheredPaper.height = AH;
+  const fpCtx = featheredPaper.getContext('2d');
+
+  const imgPencil = new Image();
+  const imgWater = new Image();
   const imgNight = new Image();
   let loaded = 0;
-  function onLoad() {
-    loaded++;
-    if (loaded === 2) startSketch();
+
+  function buildFeathered(srcImg, targetCtx) {
+    targetCtx.clearRect(0, 0, AW, AH);
+    targetCtx.globalCompositeOperation = 'source-over';
+    targetCtx.drawImage(srcImg, 0, 0, AW, AH);
+    targetCtx.globalCompositeOperation = 'destination-in';
+    // Soft seamless vignette so the tree blends invisibly into the full-bleed winter background!
+    const rg = targetCtx.createRadialGradient(AW * 0.5, AH * 0.53, AW * 0.25, AW * 0.5, AH * 0.52, AW * 0.56);
+    rg.addColorStop(0, 'rgba(0,0,0,1)');
+    rg.addColorStop(0.70, 'rgba(0,0,0,0.96)');
+    rg.addColorStop(0.89, 'rgba(0,0,0,0.45)');
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    targetCtx.fillStyle = rg;
+    targetCtx.fillRect(0, 0, AW, AH);
+
+    const vg = targetCtx.createLinearGradient(0, 0, 0, AH);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(0.06, 'rgba(0,0,0,1)');
+    vg.addColorStop(0.93, 'rgba(0,0,0,1)');
+    vg.addColorStop(1, 'rgba(0,0,0,0)');
+    targetCtx.fillStyle = vg;
+    targetCtx.fillRect(0, 0, AW, AH);
+    targetCtx.globalCompositeOperation = 'source-over';
   }
-  imgDraft.onload = onLoad;
-  imgNight.onload = onLoad;
-  imgDraft.src = 'assets/tree-watercolor.jpg';
+
+  function onAssetLoad() {
+    loaded++;
+    if (loaded === 3) {
+      buildFeathered(imgNight, fnCtx);
+      startSketch();
+    }
+  }
+  imgPencil.onload = onAssetLoad;
+  imgWater.onload = onAssetLoad;
+  imgNight.onload = onAssetLoad;
+  imgPencil.src = 'assets/tree-pencil.jpg';
+  imgWater.src = 'assets/tree-watercolor.jpg';
   imgNight.src = 'assets/tree-night.jpg';
 
-  // Exact mapped coordinates on the 3:4 artwork
-  const STAR_POS = { x: 0.498, y: 0.132 };
+  // Exact mapped ornament & light coordinates on the 3:4 artwork
+  const STAR_UV = { x: 0.498, y: 0.132 };
   const LANTERNS = [
     { x: 0.417, y: 0.488, phase: 0.2 },
     { x: 0.636, y: 0.480, phase: 2.1 },
@@ -181,58 +308,25 @@
     [0.312, 0.656], [0.472, 0.704]
   ].map(([x, y], i) => ({ x, y, phase: i * 1.4 }));
 
-  // 6 Luxury Gradient Palettes (Smoothly interpolated in real time!)
+  // 6 Approved Luxury Gradient Palettes
   const PALETTES = [
-    { // 0: Warm Gold 暖金烛光
-      bgCenter: [48, 36, 16],   bgEdge: [8, 12, 22],
-      washTop:  [255, 208, 92], washBot: [195, 132, 32], washAlpha: 0.25,
-      halo:     [255, 212, 108], spark: [255, 235, 160]
-    },
-    { // 1: Frost Sapphire 冰雪蓝调
-      bgCenter: [18, 46, 84],   bgEdge: [6, 12, 28],
-      washTop:  [105, 202, 255], washBot: [28, 86, 175], washAlpha: 0.28,
-      halo:     [140, 218, 255], spark: [205, 240, 255]
-    },
-    { // 2: Antique Cream 冰雪象牙
-      bgCenter: [54, 58, 68],   bgEdge: [12, 16, 26],
-      washTop:  [255, 252, 242], washBot: [210, 228, 250], washAlpha: 0.23,
-      halo:     [255, 250, 236], spark: [255, 255, 250]
-    },
-    { // 3: Velvet Crimson 丝绒酒红
-      bgCenter: [80, 18, 30],   bgEdge: [16, 6, 12],
-      washTop:  [238, 68, 92],  washBot: [114, 24, 38],  washAlpha: 0.29,
-      halo:     [255, 138, 125], spark: [255, 190, 170]
-    },
-    { // 4: Rose Champagne 玫瑰香槟
-      bgCenter: [76, 30, 56],   bgEdge: [18, 8, 18],
-      washTop:  [255, 156, 196], washBot: [158, 52, 98], washAlpha: 0.28,
-      halo:     [255, 178, 212], spark: [255, 218, 235]
-    },
-    { // 5: Starlight Violet 星空紫罗兰
-      bgCenter: [46, 24, 82],   bgEdge: [10, 7, 24],
-      washTop:  [184, 132, 255], washBot: [78, 42, 158], washAlpha: 0.28,
-      halo:     [202, 162, 255], spark: [230, 208, 255]
-    }
+    { bgCenter: [48, 36, 18], bgEdge: [8, 12, 22], washTop: [255, 208, 92],  washBot: [195, 132, 32], washAlpha: 0.24, halo: [255, 212, 108], spark: [255, 235, 160] },
+    { bgCenter: [18, 46, 84], bgEdge: [6, 12, 28], washTop: [105, 202, 255], washBot: [28, 86, 175],  washAlpha: 0.26, halo: [140, 218, 255], spark: [205, 240, 255] },
+    { bgCenter: [54, 58, 68], bgEdge: [12, 16, 26],washTop: [255, 252, 242], washBot: [210, 228, 250],washAlpha: 0.22, halo: [255, 250, 236], spark: [255, 255, 250] },
+    { bgCenter: [80, 18, 30], bgEdge: [16, 6, 12], washTop: [238, 68, 92],   washBot: [114, 24, 38],  washAlpha: 0.28, halo: [255, 138, 125], spark: [255, 190, 170] },
+    { bgCenter: [76, 30, 56], bgEdge: [18, 8, 18], washTop: [255, 156, 196], washBot: [158, 52, 98],  washAlpha: 0.27, halo: [255, 178, 212], spark: [255, 218, 235] },
+    { bgCenter: [46, 24, 82], bgEdge: [10, 7, 24], washTop: [184, 132, 255], washBot: [78, 42, 158],  washAlpha: 0.27, halo: [202, 162, 255], spark: [230, 208, 255] }
   ];
 
-  let autoCycle = true;
-  let cyclePos = 0;      // Continuous 0..4 float when auto-cycling
-  let targetIdx = 0;     // Used when user clicks a specific swatch
-  let currentColor = {
-    bgCenter: [...PALETTES[0].bgCenter],
-    bgEdge:   [...PALETTES[0].bgEdge],
-    washTop:  [...PALETTES[0].washTop],
-    washBot:  [...PALETTES[0].washBot],
-    washAlpha: PALETTES[0].washAlpha,
-    halo:     [...PALETTES[0].halo],
-    spark:    [...PALETTES[0].spark]
+  let autoCycle = true, cyclePos = 0, targetIdx = 0;
+  const curCol = {
+    bgCenter: [...PALETTES[0].bgCenter], bgEdge: [...PALETTES[0].bgEdge],
+    washTop: [...PALETTES[0].washTop],   washBot: [...PALETTES[0].washBot],
+    washAlpha: PALETTES[0].washAlpha,    halo: [...PALETTES[0].halo], spark: [...PALETTES[0].spark]
   };
-
   function lerp(a, b, t) { return a + (b - a) * t; }
   function lerpArr(dst, a, b, t) {
-    dst[0] = lerp(a[0], b[0], t);
-    dst[1] = lerp(a[1], b[1], t);
-    dst[2] = lerp(a[2], b[2], t);
+    dst[0] = lerp(a[0], b[0], t); dst[1] = lerp(a[1], b[1], t); dst[2] = lerp(a[2], b[2], t);
   }
   function rgb(arr, a = 1) {
     return a === 1
@@ -240,123 +334,237 @@
       : `rgba(${Math.round(arr[0])},${Math.round(arr[1])},${Math.round(arr[2])},${a.toFixed(3)})`;
   }
 
-  // Organic Pencil Sketch Reveal Waypoints (Base gifts -> Pine tree -> Star -> Margins)
-  const waypoints = [];
-  {
-    const addZigZag = (yStart, yEnd, rows, hwStart, hwEnd, r) => {
-      for (let i = 0; i <= rows; i++) {
-        const u = i / rows;
-        const y = yStart + (yEnd - yStart) * u;
-        const hw = hwStart + (hwEnd - hwStart) * u;
-        const dir = i % 2 === 0 ? 1 : -1;
-        for (let s = 0; s <= 10; s++) {
-          const su = s / 10;
-          waypoints.push({
-            x: AW * 0.5 + dir * (-hw + su * hw * 2) + Math.sin(su * Math.PI * 3) * 14,
-            y: y + Math.cos(su * Math.PI * 4) * 10,
-            r
-          });
-        }
-      }
-    };
-    addZigZag(925, 815, 4, 295, 275, 52);
-    addZigZag(800, 215, 14, 275, 78, 56);
-    for (let i = 0; i <= 16; i++) {
-      const a = (i / 16) * Math.PI * 2;
-      const rad = i % 2 === 0 ? 78 : 34;
-      waypoints.push({ x: AW * STAR_POS.x + Math.cos(a) * rad, y: AH * STAR_POS.y + Math.sin(a) * rad, r: 48 });
+  // =========================================================================
+  // AUTHENTIC DIAGONAL GRAPHITE HATCHING SKETCH ENGINE (NOT a blobby wipe!)
+  // Generates crisp 45-degree artist pencil strokes tracing the actual tree silhouette!
+  // =========================================================================
+  const hatchStrokes = [];
+  function buildHatchStrokes() {
+    hatchStrokes.length = 0;
+    // 1. Base woven basket & stacked gift boxes (diagonal pencil shading strokes)
+    for (let x = 110; x <= 660; x += 18) {
+      hatchStrokes.push({ x0: x - 18, y0: 945, x1: x + 28, y1: 815, w: 22 });
     }
-    waypoints.push({ x: AW * STAR_POS.x, y: AH * STAR_POS.y, r: 72 });
+    // 2. Pine tree silhouette bottom-to-top in crisp diagonal artist strokes!
+    const bands = 14;
+    for (let b = 0; b < bands; b++) {
+      const u = b / (bands - 1);
+      const yMid = 815 - u * 605;
+      const halfW = 290 * Math.pow(1 - u * 0.88, 0.92);
+      const dir = b % 2 === 0 ? 1 : -1;
+      const count = Math.max(5, Math.round((halfW * 2) / 20));
+      for (let i = 0; i <= count; i++) {
+        const t = i / count;
+        const cx = AW * 0.5 + dir * (-halfW + t * halfW * 2);
+        const tilt = 22 + (i % 3) * 6;
+        hatchStrokes.push({
+          x0: cx - tilt, y0: yMid + 34,
+          x1: cx + tilt, y1: yMid - 34,
+          w: 22
+        });
+      }
+    }
+    // 3. Ornate 8-Pointed Star Topper (star-ray strokes!)
+    const sx = AW * STAR_UV.x, sy = AH * STAR_UV.y;
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      hatchStrokes.push({
+        x0: sx - Math.cos(a) * 15, y0: sy - Math.sin(a) * 15,
+        x1: sx + Math.cos(a) * 95, y1: sy + Math.sin(a) * 95,
+        w: 26
+      });
+    }
+    // 4. Margin handwritten design notes & detail sketches
+    const notes = [
+      [80, 170, 250, 215], [70, 340, 240, 385], [70, 500, 220, 540],
+      [510, 80, 710, 115], [530, 340, 710, 385], [590, 420, 710, 610]
+    ];
+    notes.forEach(([x0, y0, x1, y1]) => {
+      for (let x = x0; x <= x1; x += 26) {
+        hatchStrokes.push({ x0: x - 12, y0: y1, x1: x + 12, y1: y0, w: 30 });
+      }
+    });
   }
+  buildHatchStrokes();
 
-  // State machine: 'sketch' -> 'watercolor' -> 'night'
+  // State machine: 'sketch' (pure pencil) -> 'watercolor' (color wash) -> 'night' (full-bleed winter wonderland)
   let stage = 'sketch';
-  let wpIdx = 0;
-  let penPos = { x: AW * 0.5, y: 900 };
-  let colorBloom = 0;
+  let hsIdx = 0;
+  let penPos = { x: AW * 0.5, y: 880 };
+  let waterBloom = 0;
   let nightBlend = 0;
   let holdTimer = 0;
   let guideProg = 0;
 
-  function stampBrush(x, y, radius) {
-    const g = mCtx.createRadialGradient(x, y, radius * 0.15, x, y, radius);
-    g.addColorStop(0, 'rgba(0,0,0,0.95)');
-    g.addColorStop(0.6, 'rgba(0,0,0,0.55)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    mCtx.fillStyle = g;
-    mCtx.beginPath(); mCtx.arc(x, y, radius, 0, Math.PI * 2); mCtx.fill();
+  function stampHatchStroke(st) {
+    // Crisp multi-bristle diagonal graphite mask stroke (feels like real pencil hatching!)
+    hmCtx.save();
+    hmCtx.lineCap = 'round';
+    hmCtx.strokeStyle = 'rgba(0,0,0,0.92)';
+    hmCtx.lineWidth = st.w;
+    hmCtx.beginPath();
+    hmCtx.moveTo(st.x0, st.y0);
+    hmCtx.lineTo(st.x1, st.y1);
+    hmCtx.stroke();
 
-    mCtx.strokeStyle = 'rgba(0,0,0,0.72)';
-    mCtx.lineWidth = 4; mCtx.lineCap = 'round';
-    for (let i = 0; i < 4; i++) {
-      const ox = (Math.random() - 0.5) * radius * 1.1;
-      const oy = (Math.random() - 0.5) * radius * 1.1;
-      mCtx.beginPath();
-      mCtx.moveTo(x + ox - 16, y + oy + 12);
-      mCtx.lineTo(x + ox + 16, y + oy - 12);
-      mCtx.stroke();
+    // Fine sketchy parallel graphite lines alongside each stroke
+    hmCtx.lineWidth = 5;
+    for (let k = -2; k <= 2; k++) {
+      const ox = k * 7 + (Math.random() - 0.5) * 4;
+      const oy = (Math.random() - 0.5) * 8;
+      hmCtx.beginPath();
+      hmCtx.moveTo(st.x0 + ox, st.y0 + oy);
+      hmCtx.lineTo(st.x1 + ox, st.y1 + oy);
+      hmCtx.stroke();
     }
+    hmCtx.restore();
   }
 
   function startSketch() {
-    mCtx.clearRect(0, 0, AW, AH);
+    hmCtx.clearRect(0, 0, AW, AH);
     stage = 'sketch';
-    wpIdx = 0;
+    hsIdx = 0;
     guideProg = 0;
-    colorBloom = 0;
+    waterBloom = 0;
     nightBlend = 0;
     holdTimer = 0;
-    penPos = { x: AW * 0.5, y: 900 };
+    document.body.classList.remove('night');
+    penPos = { x: 110, y: 900 };
   }
 
-  function drawFinePencil(ctx, x, y, wobble) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.save();
-    ctx.translate(18, 14);
-    ctx.rotate(-0.52);
-    ctx.fillStyle = 'rgba(42, 34, 24, 0.14)';
-    ctx.beginPath(); ctx.ellipse(54, 0, 58, 10, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-
-    ctx.rotate(-0.62 + wobble);
-    ctx.fillStyle = '#23201e';
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(11, -3.2); ctx.lineTo(11, 3.2); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#e7c59c';
-    ctx.beginPath(); ctx.moveTo(11, -3.2); ctx.lineTo(30, -6.8); ctx.lineTo(30, 6.8); ctx.lineTo(11, 3.2); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#1d4532'; ctx.fillRect(30, -6.8, 140, 4.5);
-    ctx.fillStyle = '#143324'; ctx.fillRect(30, -2.3, 140, 4.6);
-    ctx.fillStyle = '#0d2419'; ctx.fillRect(30, 2.3, 140, 4.5);
-    ctx.fillStyle = '#d4af37'; ctx.fillRect(170, -7, 14, 14);
-    ctx.restore();
+  function getTreeRect() {
+    // Centered cleanly with generous breathing room for calligraphy on the left & floating bar at bottom
+    const bottomPad = 68;
+    const topPad = VW < 980 ? 86 : 16;
+    const availH = Math.max(260, VH - topPad - bottomPad);
+    const maxW = VW < 980 ? VW * 0.92 : VW * 0.54;
+    let h = availH;
+    let w = h * (3 / 4);
+    if (w > maxW) { w = maxW; h = w * (4 / 3); }
+    const x = (VW - w) * 0.5;
+    const y = topPad + (availH - h) * 0.5;
+    return { x, y, w, h };
   }
 
-  // Snowflakes & interactive sparkles
-  const bgSnow = Array.from({ length: 110 }, () => ({
-    x: Math.random(), y: Math.random(),
-    r: 1.2 + Math.random() * 3.4,
-    vy: 0.00045 + Math.random() * 0.0012,
-    vx: (Math.random() - 0.5) * 0.00035,
-    p: Math.random() * Math.PI * 2,
-    bokeh: Math.random() < 0.3
+  // Full-bleed Winter Wonderland Background (Snowy Pine Forest Silhouette + Warm Distant Cabin Bokeh!)
+  const bgStars = Array.from({ length: 130 }, () => ({
+    x: Math.random(), y: Math.random() * 0.72, r: 0.5 + Math.random() * 1.5, p: Math.random() * Math.PI * 2
   }));
-  const treeSnow = Array.from({ length: 65 }, () => ({
-    x: Math.random() * AW, y: Math.random() * AH,
-    r: 1.2 + Math.random() * 3.0,
-    vy: 0.45 + Math.random() * 1.0,
-    vx: (Math.random() - 0.5) * 0.4,
+  const cabinBokeh = Array.from({ length: 24 }, () => ({
+    x: Math.random() < 0.5 ? Math.random() * 0.34 : 0.66 + Math.random() * 0.34,
+    y: 0.16 + Math.random() * 0.68,
+    r: 14 + Math.random() * 36,
+    p: Math.random() * Math.PI * 2
+  }));
+  const snow = Array.from({ length: 110 }, () => ({
+    x: Math.random(), y: Math.random(),
+    r: 1.1 + Math.random() * 3.2,
+    vy: 0.0004 + Math.random() * 0.0012,
+    vx: (Math.random() - 0.5) * 0.00035,
     p: Math.random() * Math.PI * 2,
     bokeh: Math.random() < 0.28
   }));
   const sparks = [];
-  function emitSparks(x, y, count = 26) {
+  function emitSparks(sx, sy, count = 24) {
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2, sp = 0.9 + Math.random() * 4.0;
-      sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.9, r: 1.5 + Math.random() * 3.0, life: 1, decay: 0.014 + Math.random() * 0.02 });
+      sparks.push({ x: sx, y: sy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.9, r: 1.5 + Math.random() * 3.0, life: 1, decay: 0.015 + Math.random() * 0.02 });
     }
   }
 
-  // Web Audio Music Box (ON by default; auto-unlocks cleanly on first interaction if browser blocks autoplay)
+  function drawForestBackdrop(time, alpha) {
+    if (alpha <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    // 1. Twinkling Winter Night Stars
+    for (const s of bgStars) {
+      const a = 0.2 + 0.65 * (0.5 + 0.5 * Math.sin(time * 2.1 + s.p));
+      ctx.fillStyle = `rgba(240, 246, 255, ${a})`;
+      ctx.beginPath(); ctx.arc(s.x * VW, s.y * VH, s.r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 2. Soft Warm Bokeh Orbs on the Left & Right sides (Winter Village Glow!)
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const b of cabinBokeh) {
+      const pulse = 0.6 + 0.4 * Math.sin(time * 1.4 + b.p);
+      const bx = b.x * VW, by = b.y * VH;
+      const g = ctx.createRadialGradient(bx, by, 0, bx, by, b.r);
+      g.addColorStop(0, rgb(curCol.halo, 0.16 * pulse));
+      g.addColorStop(0.55, rgb(curCol.washTop, 0.06 * pulse));
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(bx, by, b.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // 3. Layered Snowy Pine Forest Silhouettes framing Left & Right sides!
+    const drawPine = (px, baseY, h, w, col) => {
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(px, baseY - h);
+      ctx.lineTo(px - w * 0.38, baseY - h * 0.56);
+      ctx.lineTo(px - w * 0.22, baseY - h * 0.56);
+      ctx.lineTo(px - w * 0.48, baseY - h * 0.26);
+      ctx.lineTo(px - w * 0.30, baseY - h * 0.26);
+      ctx.lineTo(px - w * 0.56, baseY);
+      ctx.lineTo(px + w * 0.56, baseY);
+      ctx.lineTo(px + w * 0.30, baseY - h * 0.26);
+      ctx.lineTo(px + w * 0.48, baseY - h * 0.26);
+      ctx.lineTo(px + w * 0.22, baseY - h * 0.56);
+      ctx.lineTo(px + w * 0.38, baseY - h * 0.56);
+      ctx.closePath();
+      ctx.fill();
+    };
+
+    const groundY = VH * 0.96;
+    const farCol = 'rgba(10, 18, 34, 0.55)';
+    const nearCol = 'rgba(6, 11, 22, 0.78)';
+    // Left forest cluster
+    drawPine(VW * 0.04, groundY, VH * 0.48, 120, nearCol);
+    drawPine(VW * 0.11, groundY, VH * 0.36, 95, farCol);
+    drawPine(VW * 0.18, groundY, VH * 0.28, 82, farCol);
+    drawPine(VW * 0.25, groundY, VH * 0.20, 66, farCol);
+    // Right forest cluster
+    drawPine(VW * 0.96, groundY, VH * 0.50, 126, nearCol);
+    drawPine(VW * 0.89, groundY, VH * 0.38, 98, farCol);
+    drawPine(VW * 0.82, groundY, VH * 0.27, 80, farCol);
+    drawPine(VW * 0.75, groundY, VH * 0.21, 68, farCol);
+
+    // Soft snowy floor mist gradient
+    const floorG = ctx.createLinearGradient(0, VH * 0.78, 0, VH);
+    floorG.addColorStop(0, 'rgba(0,0,0,0)');
+    floorG.addColorStop(0.65, rgb(curCol.bgEdge, 0.55));
+    floorG.addColorStop(1, rgb(curCol.bgEdge, 0.92));
+    ctx.fillStyle = floorG;
+    ctx.fillRect(0, VH * 0.78, VW, VH * 0.22);
+
+    ctx.restore();
+  }
+
+  function drawFinePencil(sx, sy, wobble) {
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.save();
+    ctx.translate(16, 12); ctx.rotate(-0.52);
+    ctx.fillStyle = 'rgba(42, 34, 24, 0.16)';
+    ctx.beginPath(); ctx.ellipse(46, 0, 50, 8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    ctx.rotate(-0.62 + wobble);
+    ctx.fillStyle = '#23201e';
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(10, -2.8); ctx.lineTo(10, 2.8); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#e7c59c';
+    ctx.beginPath(); ctx.moveTo(10, -2.8); ctx.lineTo(26, -6); ctx.lineTo(26, 6); ctx.lineTo(10, 2.8); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#1d4532'; ctx.fillRect(26, -6, 120, 4);
+    ctx.fillStyle = '#143324'; ctx.fillRect(26, -2, 120, 4);
+    ctx.fillStyle = '#0d2419'; ctx.fillRect(26, 2, 120, 4);
+    ctx.fillStyle = '#d4af37'; ctx.fillRect(146, -6.2, 12, 12.4);
+    ctx.restore();
+  }
+
+  // Web Audio Music Box (Default ON + Auto-Unlock)
   let audioCtx = null, musicOn = true, musicTimer = null, melIdx = 0;
   const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
   function ensureAudio() {
@@ -364,7 +572,7 @@
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     return audioCtx;
   }
-  function playChime(freq, vol = 0.065) {
+  function playChime(freq, vol = 0.06) {
     const ac = ensureAudio();
     if (ac.state !== 'running') return;
     const now = ac.currentTime;
@@ -378,44 +586,34 @@
     o1.start(now); o2.start(now); o1.stop(now + 1.45); o2.stop(now + 1.45);
   }
   const MELODY = [
-    // We Wish You a Merry Christmas
     [392, 0.42], [523.25, 0.42], [523.25, 0.22], [587.33, 0.22], [523.25, 0.22], [493.88, 0.22],
     [440, 0.42], [440, 0.42], [440, 0.42], [587.33, 0.42], [587.33, 0.22], [659.25, 0.22],
     [587.33, 0.22], [523.25, 0.22], [493.88, 0.42], [392, 0.42], [392, 0.42],
     [659.25, 0.42], [659.25, 0.22], [698.46, 0.22], [659.25, 0.22], [587.33, 0.22],
     [523.25, 0.42], [440, 0.42], [392, 0.22], [392, 0.22], [440, 0.42], [587.33, 0.42],
     [493.88, 0.42], [523.25, 0.85],
-    // Jingle Bells chorus
     [659.25, 0.28], [659.25, 0.28], [659.25, 0.52],
     [659.25, 0.28], [659.25, 0.28], [659.25, 0.52],
-    [659.25, 0.28], [783.99, 0.28], [523.25, 0.38], [587.33, 0.20], [659.25, 0.78],
-    [698.46, 0.28], [698.46, 0.28], [698.46, 0.36], [698.46, 0.20],
-    [698.46, 0.28], [659.25, 0.28], [659.25, 0.28], [659.25, 0.22],
-    [659.25, 0.28], [587.33, 0.28], [587.33, 0.28], [659.25, 0.28], [587.33, 0.48], [783.99, 0.65]
+    [659.25, 0.28], [783.99, 0.28], [523.25, 0.38], [587.33, 0.20], [659.25, 0.78]
   ];
   function stepMusic() {
     if (!musicOn) return;
     const ac = ensureAudio();
     const [f, d] = MELODY[melIdx % MELODY.length];
-    if (ac.state === 'running') {
-      playChime(f, 0.055);
-      melIdx++;
-    }
+    if (ac.state === 'running') { playChime(f, 0.055); melIdx++; }
     musicTimer = setTimeout(stepMusic, d * 1000);
   }
-  function unlockAndStartMusic() {
+  function unlockMusic() {
     if (!musicOn) return;
-    const ac = ensureAudio();
-    if (ac.state === 'suspended') ac.resume().catch(() => {});
+    ensureAudio();
     if (!musicTimer) stepMusic();
   }
-  // Try immediately on load + unlock automatically on first pointer/key gesture
-  unlockAndStartMusic();
-  ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
-    window.addEventListener(evt, unlockAndStartMusic, { once: true, passive: true });
+  unlockMusic();
+  ['pointerdown', 'touchstart', 'keydown'].forEach((ev) => {
+    window.addEventListener(ev, unlockMusic, { once: true, passive: true });
   });
 
-  // Controls
+  // UI Controls
   dots.forEach((d, idx) => {
     d.addEventListener('click', () => {
       autoCycle = false;
@@ -423,20 +621,19 @@
       targetIdx = idx;
       dots.forEach((b, i) => b.classList.toggle('active', i === idx));
       if (stage === 'sketch') {
-        mCtx.fillStyle = '#000'; mCtx.fillRect(0, 0, AW, AH);
-        colorBloom = 1; stage = 'night';
+        hmCtx.fillStyle = '#000'; hmCtx.fillRect(0, 0, AW, AH);
+        waterBloom = 1; stage = 'night';
+        document.body.classList.add('night');
       }
-      emitSparks(AW * STAR_POS.x, AH * STAR_POS.y, 28);
+      const r = getTreeRect();
+      emitSparks(r.x + r.w * STAR_UV.x, r.y + r.h * STAR_UV.y, 26);
     });
   });
-
   autoCycleBtn.addEventListener('click', () => {
     autoCycle = !autoCycle;
     autoCycleBtn.classList.toggle('active', autoCycle);
   });
-
   document.getElementById('replayBtn').addEventListener('click', startSketch);
-
   const musicBtn = document.getElementById('musicBtn');
   musicBtn.addEventListener('click', () => {
     musicOn = !musicOn;
@@ -446,12 +643,9 @@
     musicTimer = null;
     if (musicOn) stepMusic();
   });
-
-  treeCanvas.addEventListener('pointerdown', (e) => {
-    const rect = treeCanvas.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * AW;
-    const y = ((e.clientY - rect.top) / rect.height) * AH;
-    emitSparks(x, y, 28);
+  canvas.addEventListener('pointerdown', (e) => {
+    unlockMusic();
+    emitSparks(e.clientX, e.clientY, 26);
     playChime(NOTES[Math.floor(Math.random() * NOTES.length)], 0.07);
   });
 
@@ -460,225 +654,211 @@
   function animate() {
     requestAnimationFrame(animate);
     time += 0.016;
-    if (loaded < 2) return;
+    if (loaded < 3) return;
 
-    // 1. Update 8-Color Smooth Gradient Interpolation!
+    // 1. Update 6-Color Smooth Gradient
     if (autoCycle) {
-      cyclePos = (cyclePos + 0.0032) % PALETTES.length; // Smooth ~5.2s per color transition
-      const i0 = Math.floor(cyclePos);
-      const i1 = (i0 + 1) % PALETTES.length;
-      const f = cyclePos - i0;
-      const smoothF = f * f * (3 - 2 * f);
+      cyclePos = (cyclePos + 0.0032) % PALETTES.length;
+      const i0 = Math.floor(cyclePos), i1 = (i0 + 1) % PALETTES.length;
+      const f = cyclePos - i0, sf = f * f * (3 - 2 * f);
       const p0 = PALETTES[i0], p1 = PALETTES[i1];
-      lerpArr(currentColor.bgCenter, p0.bgCenter, p1.bgCenter, smoothF);
-      lerpArr(currentColor.bgEdge,   p0.bgEdge,   p1.bgEdge,   smoothF);
-      lerpArr(currentColor.washTop,  p0.washTop,  p1.washTop,  smoothF);
-      lerpArr(currentColor.washBot,  p0.washBot,  p1.washBot,  smoothF);
-      currentColor.washAlpha = lerp(p0.washAlpha, p1.washAlpha, smoothF);
-      lerpArr(currentColor.halo,     p0.halo,     p1.halo,     smoothF);
-      lerpArr(currentColor.spark,    p0.spark,    p1.spark,    smoothF);
-
+      lerpArr(curCol.bgCenter, p0.bgCenter, p1.bgCenter, sf);
+      lerpArr(curCol.bgEdge,   p0.bgEdge,   p1.bgEdge,   sf);
+      lerpArr(curCol.washTop,  p0.washTop,  p1.washTop,  sf);
+      lerpArr(curCol.washBot,  p0.washBot,  p1.washBot,  sf);
+      curCol.washAlpha = lerp(p0.washAlpha, p1.washAlpha, sf);
+      lerpArr(curCol.halo,     p0.halo,     p1.halo,     sf);
+      lerpArr(curCol.spark,    p0.spark,    p1.spark,    sf);
       const activeDot = Math.round(cyclePos) % PALETTES.length;
       dots.forEach((b, i) => b.classList.toggle('active', i === activeDot));
     } else {
       const p = PALETTES[targetIdx];
-      lerpArr(currentColor.bgCenter, currentColor.bgCenter, p.bgCenter, 0.045);
-      lerpArr(currentColor.bgEdge,   currentColor.bgEdge,   p.bgEdge,   0.045);
-      lerpArr(currentColor.washTop,  currentColor.washTop,  p.washTop,  0.045);
-      lerpArr(currentColor.washBot,  currentColor.washBot,  p.washBot,  0.045);
-      currentColor.washAlpha = lerp(currentColor.washAlpha, p.washAlpha, 0.045);
-      lerpArr(currentColor.halo,     currentColor.halo,     p.halo,     0.045);
-      lerpArr(currentColor.spark,    currentColor.spark,    p.spark,    0.045);
+      lerpArr(curCol.bgCenter, curCol.bgCenter, p.bgCenter, 0.045);
+      lerpArr(curCol.bgEdge,   curCol.bgEdge,   p.bgEdge,   0.045);
+      lerpArr(curCol.washTop,  curCol.washTop,  p.washTop,  0.045);
+      lerpArr(curCol.washBot,  curCol.washBot,  p.washBot,  0.045);
+      curCol.washAlpha = lerp(curCol.washAlpha, p.washAlpha, 0.045);
+      lerpArr(curCol.halo,     curCol.halo,     p.halo,     0.045);
+      lerpArr(curCol.spark,    curCol.spark,    p.spark,    0.045);
     }
 
-    // 2. Advance 3-Act Tree Sequence (Sketch -> Watercolor -> Illuminated Night)
+    // 2. Advance 3-Act Sequence (Pure Graphite Hatching -> Watercolor Wash -> Candlelit Night)
     if (stage === 'sketch') {
-      guideProg = Math.min(1, guideProg + 0.028);
-      for (let s = 0; s < 2; s++) {
-        if (wpIdx < waypoints.length - 1) {
-          const a = waypoints[Math.floor(wpIdx)];
-          const b = waypoints[Math.min(waypoints.length - 1, Math.floor(wpIdx) + 1)];
-          const f = wpIdx - Math.floor(wpIdx);
-          const cx = lerp(a.x, b.x, f), cy = lerp(a.y, b.y, f), cr = lerp(a.r, b.r, f);
-          stampBrush(cx, cy, cr);
-          penPos.x = cx; penPos.y = cy;
-          wpIdx += 0.45;
+      guideProg = Math.min(1, guideProg + 0.03);
+      for (let k = 0; k < 2; k++) {
+        if (hsIdx < hatchStrokes.length) {
+          const st = hatchStrokes[hsIdx];
+          stampHatchStroke(st);
+          penPos.x = st.x1;
+          penPos.y = st.y1;
+          hsIdx++;
         } else {
-          mCtx.fillStyle = '#000'; mCtx.fillRect(0, 0, AW, AH);
+          hmCtx.fillStyle = '#000'; hmCtx.fillRect(0, 0, AW, AH);
           stage = 'watercolor';
           break;
         }
       }
     } else if (stage === 'watercolor') {
-      colorBloom = Math.min(1, colorBloom + 0.016);
-      if (colorBloom >= 1) {
+      waterBloom = Math.min(1, waterBloom + 0.015);
+      if (waterBloom >= 1) {
         holdTimer += 0.016;
-        if (holdTimer > 1.1) {
+        if (holdTimer > 1.0) {
           stage = 'night';
-          emitSparks(AW * STAR_POS.x, AH * STAR_POS.y, 48);
+          document.body.classList.add('night');
+          const r = getTreeRect();
+          emitSparks(r.x + r.w * STAR_UV.x, r.y + r.h * STAR_UV.y, 45);
         }
       }
     } else if (stage === 'night') {
-      nightBlend = Math.min(1, nightBlend + 0.022);
+      nightBlend = Math.min(1, nightBlend + 0.02);
     }
 
-    // 3. Full-Screen Ambient Backdrop Gradient (Paper Cream -> Smooth 4-Color Night Gradient!)
-    const cPaper = [245, 240, 230];
-    const cEdgePaper = [226, 217, 200];
+    const rect = getTreeRect();
+
+    // 3. Full-Bleed Background: Warm Antique Cotton Paper -> Smooth 6-Color Winter Night Sky!
     const bgC = [
-      lerp(cPaper[0], currentColor.bgCenter[0], nightBlend),
-      lerp(cPaper[1], currentColor.bgCenter[1], nightBlend),
-      lerp(cPaper[2], currentColor.bgCenter[2], nightBlend)
+      lerp(246, curCol.bgCenter[0], nightBlend),
+      lerp(242, curCol.bgCenter[1], nightBlend),
+      lerp(234, curCol.bgCenter[2], nightBlend)
     ];
     const bgE = [
-      lerp(cEdgePaper[0], currentColor.bgEdge[0], nightBlend),
-      lerp(cEdgePaper[1], currentColor.bgEdge[1], nightBlend),
-      lerp(cEdgePaper[2], currentColor.bgEdge[2], nightBlend)
+      lerp(232, curCol.bgEdge[0], nightBlend),
+      lerp(224, curCol.bgEdge[1], nightBlend),
+      lerp(210, curCol.bgEdge[2], nightBlend)
     ];
-    backdrop.style.background = `radial-gradient(ellipse at 50% 48%, ${rgb(bgC)} 0%, ${rgb(bgE)} 78%)`;
-    treeCanvas.style.boxShadow = nightBlend > 0.2
-      ? `0 24px 80px rgba(0,0,0,0.65), 0 0 60px ${rgb(currentColor.halo, 0.24 * nightBlend)}`
-      : `0 22px 60px rgba(40,34,24,0.16)`;
+    const bgG = ctx.createRadialGradient(VW * 0.5, VH * 0.46, 30, VW * 0.5, VH * 0.5, Math.max(VW, VH) * 0.78);
+    bgG.addColorStop(0, rgb(bgC));
+    bgG.addColorStop(1, rgb(bgE));
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = bgG;
+    ctx.fillRect(0, 0, VW, VH);
 
-    // 4. Full-screen ambient snowfall outside the tree frame
-    bgCtx.clearRect(0, 0, VW, VH);
-    if (nightBlend > 0.15) {
-      const sa = (nightBlend - 0.15) / 0.85;
-      for (const fl of bgSnow) {
-        fl.y += fl.vy;
-        fl.x += fl.vx + Math.sin(time * 0.7 + fl.p) * 0.0003;
-        if (fl.y > 1.03) { fl.y = -0.03; fl.x = Math.random(); }
-        if (fl.x < -0.03) fl.x = 1.03;
-        if (fl.x > 1.03) fl.x = -0.03;
-        const sx = fl.x * VW, sy = fl.y * VH;
-        if (fl.bokeh) {
-          const g = bgCtx.createRadialGradient(sx, sy, 0, sx, sy, fl.r * 3.6);
-          g.addColorStop(0, rgb(currentColor.halo, 0.36 * sa));
-          g.addColorStop(1, rgb(currentColor.halo, 0));
-          bgCtx.fillStyle = g;
-          bgCtx.beginPath(); bgCtx.arc(sx, sy, fl.r * 3.6, 0, Math.PI * 2); bgCtx.fill();
-        } else {
-          bgCtx.fillStyle = `rgba(255, 255, 255, ${0.62 * sa})`;
-          bgCtx.beginPath(); bgCtx.arc(sx, sy, fl.r * 0.65, 0, Math.PI * 2); bgCtx.fill();
-        }
-      }
-    }
+    // Side winter forest + warm village bokeh background!
+    drawForestBackdrop(time, nightBlend);
 
-    // 5. Render Pure Christmas Tree Canvas
-    ctx.clearRect(0, 0, AW, AH);
-    ctx.fillStyle = '#f6f2ea';
-    ctx.fillRect(0, 0, AW, AH);
-
-    // Subtle drafting construction guides during sketch
-    const guideFade = Math.max(0, 1 - colorBloom * 1.15 - nightBlend);
+    // Subtle drafting construction guides on cotton paper during Act 1
+    const guideFade = Math.max(0, 1 - waterBloom * 1.15 - nightBlend);
     if (guideFade > 0.01) {
       ctx.save();
-      ctx.strokeStyle = `rgba(92, 82, 68, ${0.22 * guideFade})`;
+      ctx.strokeStyle = `rgba(92, 80, 64, ${0.22 * guideFade})`;
       ctx.lineWidth = 1; ctx.setLineDash([6, 6]);
+      const cx = rect.x + rect.w * 0.5;
       ctx.beginPath();
-      ctx.moveTo(AW * 0.5, 80); ctx.lineTo(AW * 0.5, 100 + 840 * Math.min(1, guideProg * 1.4));
+      ctx.moveTo(cx, rect.y + rect.h * 0.08);
+      ctx.lineTo(cx, rect.y + rect.h * (0.1 + 0.82 * Math.min(1, guideProg * 1.4)));
       if (guideProg > 0.35) {
         const p2 = Math.min(1, (guideProg - 0.35) / 0.65);
-        ctx.moveTo(AW * 0.5, 180); ctx.lineTo(AW * 0.5 - 275 * p2, 180 + 640 * p2);
-        ctx.moveTo(AW * 0.5, 180); ctx.lineTo(AW * 0.5 + 275 * p2, 180 + 640 * p2);
+        ctx.moveTo(cx, rect.y + rect.h * 0.18);
+        ctx.lineTo(cx - rect.w * 0.36 * p2, rect.y + rect.h * (0.18 + 0.64 * p2));
+        ctx.moveTo(cx, rect.y + rect.h * 0.18);
+        ctx.lineTo(cx + rect.w * 0.36 * p2, rect.y + rect.h * (0.18 + 0.64 * p2));
       }
       ctx.stroke();
       ctx.restore();
     }
 
-    // Masked Graphite -> Watercolor layer
+    // 4. Act 1 & 2: Pure Graphite Pencil Sketch -> Botanical Watercolor Bloom (seamlessly blended on paper!)
     if (nightBlend < 0.995) {
-      wCtx.clearRect(0, 0, AW, AH);
-      wCtx.save();
-      const gray = Math.round((1 - colorBloom) * 95);
-      const sepia = Math.round((1 - colorBloom) * 16);
-      const contrast = (1 + (1 - colorBloom) * 0.15).toFixed(2);
-      wCtx.filter = `grayscale(${gray}%) sepia(${sepia}%) contrast(${contrast})`;
-      wCtx.drawImage(imgDraft, 0, 0, AW, AH);
-      wCtx.restore();
+      sbCtx.clearRect(0, 0, AW, AH);
+      sbCtx.globalCompositeOperation = 'source-over';
+      sbCtx.drawImage(imgPencil, 0, 0, AW, AH);
+      if (waterBloom > 0.01) {
+        sbCtx.globalAlpha = waterBloom;
+        sbCtx.drawImage(imgWater, 0, 0, AW, AH);
+        sbCtx.globalAlpha = 1;
+      }
+      sbCtx.globalCompositeOperation = 'destination-in';
+      sbCtx.drawImage(hatchMask, 0, 0);
+      sbCtx.globalCompositeOperation = 'source-over';
 
-      wCtx.save();
-      wCtx.globalCompositeOperation = 'destination-in';
-      wCtx.drawImage(maskCanvas, 0, 0);
-      wCtx.restore();
+      // Softly feather outer edges of the paper sketch so there is NEVER a visible box edge
+      fpCtx.clearRect(0, 0, AW, AH);
+      fpCtx.drawImage(sketchBuf, 0, 0);
+      fpCtx.globalCompositeOperation = 'destination-in';
+      const pg = fpCtx.createRadialGradient(AW * 0.5, AH * 0.52, AW * 0.28, AW * 0.5, AH * 0.52, AW * 0.58);
+      pg.addColorStop(0, 'rgba(0,0,0,1)');
+      pg.addColorStop(0.82, 'rgba(0,0,0,0.95)');
+      pg.addColorStop(1, 'rgba(0,0,0,0)');
+      fpCtx.fillStyle = pg;
+      fpCtx.fillRect(0, 0, AW, AH);
+      fpCtx.globalCompositeOperation = 'source-over';
 
       ctx.save();
       ctx.globalAlpha = 1 - nightBlend;
-      ctx.drawImage(workCanvas, 0, 0);
+      ctx.drawImage(featheredPaper, rect.x, rect.y, rect.w, rect.h);
       ctx.restore();
     }
 
-    // Candlelit Midnight Tree + Rich 4-Color Smooth Gradient Wash!
+    // 5. Act 3: Seamless Feathered Candlelit Midnight Tree + 6-Color Atmospheric Gradient Wash!
     if (nightBlend > 0.005) {
       ctx.save();
       ctx.globalAlpha = nightBlend;
-      ctx.drawImage(imgNight, 0, 0, AW, AH);
+      ctx.drawImage(featheredNight, rect.x, rect.y, rect.w, rect.h);
 
-      // Smooth atmospheric 4-color gradient overlay (gives unmistakable, dreamy color transitions!)
+      // Full-screen smooth 6-color mood aura blending the tree & background together as ONE painting!
       ctx.globalCompositeOperation = 'soft-light';
-      const wash = ctx.createLinearGradient(0, 0, AW * 0.25, AH);
-      wash.addColorStop(0, rgb(currentColor.washTop, currentColor.washAlpha * 1.6));
-      wash.addColorStop(0.55, rgb(currentColor.washTop, currentColor.washAlpha * 1.1));
-      wash.addColorStop(1, rgb(currentColor.washBot, currentColor.washAlpha * 1.7));
+      const wash = ctx.createLinearGradient(0, 0, VW * 0.3, VH);
+      wash.addColorStop(0, rgb(curCol.washTop, curCol.washAlpha * 1.45));
+      wash.addColorStop(0.55, rgb(curCol.washTop, curCol.washAlpha * 1.0));
+      wash.addColorStop(1, rgb(curCol.washBot, curCol.washAlpha * 1.55));
       ctx.fillStyle = wash;
-      ctx.fillRect(0, 0, AW, AH);
+      ctx.fillRect(0, 0, VW, VH);
 
-      // Subtle color-tinted radial aura around the tree
       ctx.globalCompositeOperation = 'screen';
-      const aura = ctx.createRadialGradient(AW * 0.5, AH * 0.45, 40, AW * 0.5, AH * 0.48, AW * 0.65);
-      aura.addColorStop(0, rgb(currentColor.washTop, 0.18 * nightBlend));
-      aura.addColorStop(0.6, rgb(currentColor.washBot, 0.1 * nightBlend));
+      const aura = ctx.createRadialGradient(rect.x + rect.w * 0.5, rect.y + rect.h * 0.46, 30, rect.x + rect.w * 0.5, rect.y + rect.h * 0.48, rect.w * 0.85);
+      aura.addColorStop(0, rgb(curCol.washTop, 0.16 * nightBlend));
+      aura.addColorStop(0.6, rgb(curCol.washBot, 0.08 * nightBlend));
       aura.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = aura;
-      ctx.fillRect(0, 0, AW, AH);
+      ctx.fillRect(0, 0, VW, VH);
       ctx.restore();
     }
 
-    // Living Twinkling Star, Lanterns, Fairy Lights & Crystal Glints (colored by active gradient!)
-    const magic = Math.max(colorBloom * 0.16, nightBlend);
+    // 6. Real-Time Living Star, 3 Lanterns, 30 Fairy Lights & Crystal Glints
+    const magic = Math.max(waterBloom * 0.14, nightBlend);
     if (magic > 0.01) {
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
 
       // Star topper halo & rotating rays
-      const sx = AW * STAR_POS.x, sy = AH * STAR_POS.y;
+      const sx = rect.x + rect.w * STAR_UV.x, sy = rect.y + rect.h * STAR_UV.y;
       const sp = 0.86 + 0.16 * Math.sin(time * 2.8);
-      const sg = ctx.createRadialGradient(sx, sy, 4, sx, sy, 155 * sp);
+      const sg = ctx.createRadialGradient(sx, sy, 3, sx, sy, rect.w * 0.2 * sp);
       sg.addColorStop(0, `rgba(255, 254, 240, ${0.78 * magic})`);
-      sg.addColorStop(0.3, rgb(currentColor.halo, 0.46 * magic));
+      sg.addColorStop(0.32, rgb(curCol.halo, 0.46 * magic));
       sg.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = sg;
-      ctx.beginPath(); ctx.arc(sx, sy, 155 * sp, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx, sy, rect.w * 0.2 * sp, 0, Math.PI * 2); ctx.fill();
 
       ctx.save();
       ctx.translate(sx, sy); ctx.rotate(time * 0.14);
       for (let i = 0; i < 4; i++) {
         ctx.rotate(Math.PI / 4);
-        ctx.fillStyle = rgb(currentColor.spark, 0.22 * magic * sp);
-        ctx.beginPath(); ctx.ellipse(0, 0, 115 * sp, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = rgb(curCol.spark, 0.22 * magic * sp);
+        ctx.beginPath(); ctx.ellipse(0, 0, rect.w * 0.15 * sp, 2.4, 0, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
 
       // 3 Antique Brass Lanterns
       LANTERNS.forEach((l) => {
-        const lx = AW * l.x, ly = AH * l.y;
+        const lx = rect.x + rect.w * l.x, ly = rect.y + rect.h * l.y;
         const fl = 0.78 + 0.22 * Math.sin(time * 5.2 + l.phase) * Math.cos(time * 2.3 + l.phase);
-        const lg = ctx.createRadialGradient(lx, ly, 2, lx, ly, 56 * fl);
+        const lg = ctx.createRadialGradient(lx, ly, 2, lx, ly, rect.w * 0.072 * fl);
         lg.addColorStop(0, `rgba(255, 252, 232, ${0.85 * magic})`);
-        lg.addColorStop(0.38, rgb(currentColor.halo, 0.48 * magic));
+        lg.addColorStop(0.38, rgb(curCol.halo, 0.46 * magic));
         lg.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = lg;
-        ctx.beginPath(); ctx.arc(lx, ly, 56 * fl, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(lx, ly, rect.w * 0.072 * fl, 0, Math.PI * 2); ctx.fill();
       });
 
-      // 30 Fairy lights
+      // 30 Fairy Lights
       FAIRY_LIGHTS.forEach((f) => {
-        const fx = AW * f.x, fy = AH * f.y;
+        const fx = rect.x + rect.w * f.x, fy = rect.y + rect.h * f.y;
         const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * f.speed + f.phase));
-        const rad = 18 + tw * 18;
+        const rad = rect.w * (0.022 + tw * 0.024);
         const fg = ctx.createRadialGradient(fx, fy, 1, fx, fy, rad);
-        fg.addColorStop(0, `rgba(255, 253, 238, ${0.88 * tw * magic})`);
-        fg.addColorStop(0.4, rgb(currentColor.halo, 0.44 * tw * magic));
+        fg.addColorStop(0, `rgba(255, 253, 238, ${0.86 * tw * magic})`);
+        fg.addColorStop(0.4, rgb(curCol.halo, 0.42 * tw * magic));
         fg.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = fg;
         ctx.beginPath(); ctx.arc(fx, fy, rad, 0, Math.PI * 2); ctx.fill();
@@ -688,7 +868,8 @@
       CRYSTAL_GLINTS.forEach((c) => {
         const gl = Math.pow(Math.max(0, Math.sin(time * 1.8 + c.phase)), 10);
         if (gl < 0.08) return;
-        const cx = AW * c.x, cy = AH * c.y, len = 15 * gl;
+        const cx = rect.x + rect.w * c.x, cy = rect.y + rect.h * c.y;
+        const len = rect.w * 0.022 * gl;
         ctx.strokeStyle = `rgba(255, 255, 255, ${0.9 * gl * magic})`;
         ctx.lineWidth = 1.4;
         ctx.beginPath();
@@ -697,33 +878,39 @@
         ctx.stroke();
       });
       ctx.restore();
+    }
 
-      // Gentle falling snow over the tree
-      for (const fl of treeSnow) {
+    // 7. Artist Graphite Pencil during Act 1 Sketching
+    if (stage === 'sketch') {
+      const px = rect.x + (penPos.x / AW) * rect.w;
+      const py = rect.y + (penPos.y / AH) * rect.h;
+      drawFinePencil(px, py, Math.sin(time * 22) * 0.04);
+    }
+
+    // 8. Full-Screen Gentle Winter Snowfall
+    if (nightBlend > 0.15) {
+      const sa = (nightBlend - 0.15) / 0.85;
+      for (const fl of snow) {
         fl.y += fl.vy;
-        fl.x += fl.vx + Math.sin(time * 0.8 + fl.p) * 0.35;
-        if (fl.y > AH + 10) { fl.y = -10; fl.x = Math.random() * AW; }
-        if (fl.x < -10) fl.x = AW + 10;
-        if (fl.x > AW + 10) fl.x = -10;
+        fl.x += fl.vx + Math.sin(time * 0.75 + fl.p) * 0.0003;
+        if (fl.y > 1.03) { fl.y = -0.03; fl.x = Math.random(); }
+        if (fl.x < -0.03) fl.x = 1.03;
+        if (fl.x > 1.03) fl.x = -0.03;
+        const sx = fl.x * VW, sy = fl.y * VH;
         if (fl.bokeh) {
-          const g = ctx.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, fl.r * 3.2);
-          g.addColorStop(0, rgb(currentColor.spark, 0.42 * magic));
-          g.addColorStop(1, rgb(currentColor.spark, 0));
+          const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, fl.r * 3.4);
+          g.addColorStop(0, rgb(curCol.spark, 0.36 * sa));
+          g.addColorStop(1, rgb(curCol.spark, 0));
           ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(fl.x, fl.y, fl.r * 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(sx, sy, fl.r * 3.4, 0, Math.PI * 2); ctx.fill();
         } else {
-          ctx.fillStyle = `rgba(255, 255, 255, ${0.72 * magic})`;
-          ctx.beginPath(); ctx.arc(fl.x, fl.y, fl.r * 0.62, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = `rgba(255, 255, 255, ${0.65 * sa})`;
+          ctx.beginPath(); ctx.arc(sx, sy, fl.r * 0.65, 0, Math.PI * 2); ctx.fill();
         }
       }
     }
 
-    // Pencil during sketch
-    if (stage === 'sketch') {
-      drawFinePencil(ctx, penPos.x, penPos.y, Math.sin(time * 18) * 0.035);
-    }
-
-    // Interactive sparkles
+    // 9. Interactive Stardust Sparkles
     if (sparks.length > 0) {
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
@@ -733,7 +920,7 @@
         if (p.life <= 0) { sparks.splice(i, 1); continue; }
         const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3.2);
         g.addColorStop(0, `rgba(255, 255, 245, ${p.life})`);
-        g.addColorStop(0.45, rgb(currentColor.spark, p.life * 0.7));
+        g.addColorStop(0.45, rgb(curCol.spark, p.life * 0.7));
         g.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = g;
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3.2, 0, Math.PI * 2); ctx.fill();
