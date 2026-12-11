@@ -76,6 +76,45 @@
   .side-stamp .note { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; margin-top: 4px; }
   body.night .side-stamp { color: rgba(255, 232, 182, 0.42); }
 
+  /* Skip Animation floating pill (visible only while sketching/watercolor) */
+  .skip-pill {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top, 14px));
+    right: max(14px, env(safe-area-inset-right, 14px));
+    z-index: 26;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(46, 36, 26, 0.14);
+    border: 1px solid rgba(72, 56, 38, 0.24);
+    color: #3a2e22;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: opacity 0.5s ease, transform 0.25s ease, background 0.25s ease;
+  }
+  .skip-pill:hover { background: rgba(46, 36, 26, 0.24); transform: translateY(-1px); }
+  .skip-pill.hidden { opacity: 0; pointer-events: none; transform: translateY(-6px); }
+
+  /* Subtle romantic footer wish in night mode */
+  .footer-wish {
+    position: fixed;
+    bottom: max(10px, env(safe-area-inset-bottom, 10px));
+    left: 50%; transform: translateX(-50%);
+    z-index: 10; pointer-events: none;
+    font-family: "Cormorant Garamond", "Georgia", serif;
+    font-style: italic;
+    font-size: clamp(11px, 1.3vw, 15px);
+    letter-spacing: 1.4px;
+    color: rgba(255, 240, 204, 0.72);
+    text-shadow: 0 0 12px rgba(255, 212, 120, 0.45);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 1.8s ease;
+  }
+  body.night .footer-wish { opacity: 1; }
+
   /* Right-side Vertical Collapsible Gear Dock */
   .gear-dock {
     position: fixed;
@@ -184,6 +223,9 @@
   <div class="year">2026</div>
   <div class="note">NOËL ATELIER</div>
 </div>
+
+<button class="skip-pill" id="skipBtn" title="跳过手绘直接点亮">⏩ 跳过动画</button>
+<div class="footer-wish">Especially for You · May your winter glow with warmth &amp; magic</div>
 
 <div class="gear-dock" id="gearDock">
   <button class="gear-toggle" id="gearToggle" title="展开/收起控制面板">⚙️</button>
@@ -304,9 +346,9 @@
   // Preload all 3 6K-sourced trees (pencil, water, night)
   const treeAssets = TREES.map((_, i) => {
     const p = new Image(), w = new Image(), n = new Image();
-    p.src = `assets/t${i + 1}-pencil.png?v=4`;
-    w.src = `assets/t${i + 1}-water.png?v=4`;
-    n.src = `assets/t${i + 1}-night.png?v=4`;
+    p.src = `assets/t${i + 1}-pencil.png?v=5`;
+    w.src = `assets/t${i + 1}-water.png?v=5`;
+    n.src = `assets/t${i + 1}-night.png?v=5`;
     return { p, w, n, ready: false };
   });
 
@@ -518,6 +560,19 @@
     rmCtx.restore();
   }
 
+  const skipBtn = document.getElementById('skipBtn');
+  function skipToNight() {
+    rmCtx.fillStyle = '#000'; rmCtx.fillRect(0, 0, AW, AH);
+    waterBloom = 1;
+    nightBlend = 0.08;
+    stage = 'night';
+    document.body.classList.add('night');
+    skipBtn.classList.add('hidden');
+    const r = getTreeRect();
+    emitSparks(r.x + r.w * TREES[activeTreeIdx].star.x, r.y + r.h * TREES[activeTreeIdx].star.y, 48);
+  }
+  skipBtn.addEventListener('click', skipToNight);
+
   function startSketch() {
     rmCtx.clearRect(0, 0, AW, AH);
     lcCtx.clearRect(0, 0, AW, AH);
@@ -525,6 +580,7 @@
     pathIdx = 0; ptIdx = 0; penLiftT = 0; ptAccum = 0;
     guideProg = 0; waterBloom = 0; nightBlend = 0; holdTimer = 0; pauseTimer = 0;
     document.body.classList.remove('night');
+    skipBtn.classList.remove('hidden');
     if (linePaths.length > 0) penPos = { ...linePaths[0].pts[0] };
   }
 
@@ -559,6 +615,17 @@
     p: Math.random() * Math.PI * 2,
     bokeh: Math.random() < 0.28
   }));
+  // Rising warm golden fireflies around the tree
+  const fireflies = Array.from({ length: 28 }, () => ({
+    x: 0.18 + Math.random() * 0.64,
+    y: 0.45 + Math.random() * 0.48,
+    vy: -0.00025 - Math.random() * 0.0005,
+    r: 1.4 + Math.random() * 2.2,
+    p: Math.random() * Math.PI * 2
+  }));
+  // Periodic wishing shooting stars
+  const shootingStars = [];
+  let nextMeteorIn = 2.5;
   const sparks = [];
   function emitSparks(sx, sy, count = 24, graphite = false) {
     for (let i = 0; i < count; i++) {
@@ -599,10 +666,78 @@
     bgCtx.save();
     bgCtx.globalAlpha = alpha;
 
+    // 0. Soft Flowing Northern Aurora Curtains in upper sky
+    bgCtx.save();
+    bgCtx.globalCompositeOperation = 'lighter';
+    const auroras = [
+      { y0: 0.10, x0: -0.05, x1: 0.58, amp: 0.04, ph: 0.4, w: 68, a: 0.14 },
+      { y0: 0.14, x0: 0.35,  x1: 1.05, amp: 0.045, ph: 2.3, w: 76, a: 0.14 }
+    ];
+    auroras.forEach((au) => {
+      bgCtx.beginPath();
+      for (let i = 0; i <= 14; i++) {
+        const u = i / 14;
+        const x = (au.x0 + (au.x1 - au.x0) * u) * VW;
+        const y = VH * au.y0 + Math.sin(u * Math.PI * 2.2 + time * 0.38 + au.ph) * (VH * au.amp);
+        if (i === 0) bgCtx.moveTo(x, y); else bgCtx.lineTo(x, y);
+      }
+      const ag = bgCtx.createLinearGradient(au.x0 * VW, 0, au.x1 * VW, 0);
+      ag.addColorStop(0, rgb(curCol.halo, 0));
+      ag.addColorStop(0.5, rgb(curCol.halo, au.a));
+      ag.addColorStop(1, rgb(curCol.washTop, 0));
+      bgCtx.strokeStyle = ag;
+      bgCtx.lineWidth = au.w;
+      bgCtx.lineCap = 'round';
+      bgCtx.stroke();
+    });
+    bgCtx.restore();
+
+    // 0.5. Delicate Glowing Crescent Moon in upper-left sky
+    {
+      const mx = VW * (rect.isPortrait ? 0.14 : 0.12);
+      const my = VH * (rect.isPortrait ? 0.11 : 0.15);
+      const mr = rect.isPortrait ? 18 : 24;
+      bgCtx.save();
+      const mg = bgCtx.createRadialGradient(mx, my, 2, mx, my, mr * 3.2);
+      mg.addColorStop(0, 'rgba(255, 248, 220, 0.32)');
+      mg.addColorStop(1, 'rgba(255, 248, 220, 0)');
+      bgCtx.fillStyle = mg;
+      bgCtx.beginPath(); bgCtx.arc(mx, my, mr * 3.2, 0, Math.PI * 2); bgCtx.fill();
+
+      // Crescent via offscreen-free evenodd path
+      bgCtx.fillStyle = 'rgba(255, 248, 224, 0.88)';
+      bgCtx.beginPath();
+      bgCtx.arc(mx, my, mr, 0, Math.PI * 2);
+      bgCtx.fill();
+      bgCtx.fillStyle = rgb(curCol.bgEdge, 0.92);
+      bgCtx.beginPath();
+      bgCtx.arc(mx + mr * 0.38, my - mr * 0.22, mr * 0.88, 0, Math.PI * 2);
+      bgCtx.fill();
+      bgCtx.restore();
+    }
+
     for (const s of bgStars) {
       const a = 0.2 + 0.65 * (0.5 + 0.5 * Math.sin(time * 2.1 + s.p));
       bgCtx.fillStyle = `rgba(240, 246, 255, ${a})`;
       bgCtx.beginPath(); bgCtx.arc(s.x * VW, s.y * VH, s.r, 0, Math.PI * 2); bgCtx.fill();
+    }
+
+    // 1.5. Shooting Stars streaking gracefully across the winter sky
+    for (let i = shootingStars.length - 1; i >= 0; i--) {
+      const st = shootingStars[i];
+      if (st.life <= 0) continue;
+      bgCtx.save();
+      bgCtx.globalCompositeOperation = 'lighter';
+      const tx = st.x - st.vx * 0.14;
+      const ty = st.y - st.vy * 0.14;
+      const lg = bgCtx.createLinearGradient(tx, ty, st.x, st.y);
+      lg.addColorStop(0, 'rgba(255, 255, 255, 0)');
+      lg.addColorStop(1, `rgba(255, 248, 224, ${st.life * 0.9})`);
+      bgCtx.strokeStyle = lg;
+      bgCtx.lineWidth = 2.0;
+      bgCtx.lineCap = 'round';
+      bgCtx.beginPath(); bgCtx.moveTo(tx, ty); bgCtx.lineTo(st.x, st.y); bgCtx.stroke();
+      bgCtx.restore();
     }
 
     bgCtx.save();
@@ -935,11 +1070,30 @@
         if (holdTimer > 1.6) {
           stage = 'night';
           document.body.classList.add('night');
+          skipBtn.classList.add('hidden');
           emitSparks(rect.x + rect.w * curTree.star.x, rect.y + rect.h * curTree.star.y, 45);
         }
       }
     } else if (stage === 'night') {
       nightBlend = Math.min(1, nightBlend + dt * 0.72);
+      // Spawn periodic wishing shooting stars
+      nextMeteorIn -= dt;
+      if (nextMeteorIn <= 0) {
+        nextMeteorIn = 3.2 + Math.random() * 4.5;
+        const fromLeft = Math.random() < 0.65;
+        shootingStars.push({
+          x: VW * (fromLeft ? (0.1 + Math.random() * 0.4) : (0.5 + Math.random() * 0.4)),
+          y: VH * (0.05 + Math.random() * 0.2),
+          vx: (fromLeft ? 1 : -1) * (320 + Math.random() * 200),
+          vy: 140 + Math.random() * 110,
+          life: 1.0
+        });
+      }
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const st = shootingStars[i];
+        st.x += st.vx * dt; st.y += st.vy * dt; st.life -= dt * 1.15;
+        if (st.life <= 0) shootingStars.splice(i, 1);
+      }
     }
 
     // 3. Full-Bleed Sketchbook Paper Background -> 6-Color Winter Night Sky (on bgCanvas behind Merry Christmas!)
@@ -1117,9 +1271,27 @@
       }
     }
 
-    // 8. Full-Screen Gentle Winter Snowfall (time-normalized)
+    // 8. Full-Screen Gentle Winter Snowfall & Rising Golden Fireflies (time-normalized)
     if (nightBlend > 0.15) {
       const sa = (nightBlend - 0.15) / 0.85;
+      // Rising warm golden fireflies
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const ff of fireflies) {
+        ff.y += ff.vy * f60;
+        ff.x += Math.sin(time * 1.4 + ff.p) * 0.00035 * f60;
+        if (ff.y < 0.22) { ff.y = 0.92; ff.x = 0.18 + Math.random() * 0.64; }
+        const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * 2.8 + ff.p));
+        const fx = ff.x * VW, fy = ff.y * VH;
+        const g = ctx.createRadialGradient(fx, fy, 0, fx, fy, ff.r * 3.8);
+        g.addColorStop(0, `rgba(255, 248, 215, ${0.75 * tw * sa})`);
+        g.addColorStop(0.45, rgb(curCol.halo, 0.38 * tw * sa));
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(fx, fy, ff.r * 3.8, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+
       for (const fl of snow) {
         fl.y += fl.vy * f60;
         fl.x += (fl.vx + Math.sin(time * 0.75 + fl.p) * 0.0003) * f60;
