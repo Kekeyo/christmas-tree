@@ -26,38 +26,38 @@
     z-index: 3; cursor: pointer;
   }
 
-  /* Oversized Editorial Calligraphy layered BEHIND the Christmas Tree (z-index: 2) */
+  /* Clean Editorial Calligraphy at the top above the star */
   .title-wrap {
     position: fixed;
     left: 50%;
-    top: 29%;
-    transform: translate(-50%, -50%);
-    z-index: 2;
+    top: max(18px, env(safe-area-inset-top, 18px));
+    transform: translateX(-50%);
+    z-index: 10;
     pointer-events: none;
-    width: 96vw;
+    width: 92vw;
     display: flex;
     align-items: baseline;
     justify-content: center;
-    gap: clamp(48px, 12vw, 190px);
+    gap: clamp(10px, 2vw, 22px);
     transition: opacity 1.2s ease, transform 1.2s ease;
   }
   .title-main {
     font-family: "Great Vibes", "Brush Script MT", "Segoe Script", "Apple Chancery", cursive;
-    font-size: clamp(58px, 11vw, 164px);
+    font-size: clamp(42px, 6.2vw, 76px);
     font-weight: 400;
-    line-height: 1.02;
-    letter-spacing: 2px;
+    line-height: 1.05;
+    letter-spacing: 1.5px;
     white-space: nowrap;
-    color: rgba(47, 38, 30, 0.72);
-    text-shadow: 0 2px 14px rgba(70, 52, 32, 0.08);
+    color: rgba(47, 38, 30, 0.84);
+    text-shadow: 0 2px 10px rgba(70, 52, 32, 0.08);
     transition: color 1.4s ease, text-shadow 1.4s ease;
   }
 
   body.night .title-main {
-    color: rgba(255, 246, 222, 0.9);
+    color: rgba(255, 248, 228, 0.94);
     text-shadow:
-      0 0 22px rgba(255, 218, 128, 0.65),
-      0 0 56px rgba(255, 190, 95, 0.35);
+      0 0 18px rgba(255, 218, 128, 0.65),
+      0 0 42px rgba(255, 190, 95, 0.35);
   }
 
   /* Right-side poetic stamp on wide screens */
@@ -97,23 +97,7 @@
   .skip-pill:hover { background: rgba(46, 36, 26, 0.24); transform: translateY(-1px); }
   .skip-pill.hidden { opacity: 0; pointer-events: none; transform: translateY(-6px); }
 
-  /* Subtle romantic footer wish in night mode */
-  .footer-wish {
-    position: fixed;
-    bottom: max(10px, env(safe-area-inset-bottom, 10px));
-    left: 50%; transform: translateX(-50%);
-    z-index: 10; pointer-events: none;
-    font-family: "Cormorant Garamond", "Georgia", serif;
-    font-style: italic;
-    font-size: clamp(11px, 1.3vw, 15px);
-    letter-spacing: 1.4px;
-    color: rgba(255, 240, 204, 0.72);
-    text-shadow: 0 0 12px rgba(255, 212, 120, 0.45);
-    white-space: nowrap;
-    opacity: 0;
-    transition: opacity 1.8s ease;
-  }
-  body.night .footer-wish { opacity: 1; }
+  .footer-wish { display: none; }
 
   /* Right-Bottom Vertical Collapsible Gear Dock (opens UPWARD) */
   .gear-dock {
@@ -199,10 +183,10 @@
   @media (max-width: 960px), (orientation: portrait) {
     .side-stamp { display: none; }
     .title-wrap {
-      top: 25%;
-      gap: clamp(16px, 5vw, 48px);
+      top: max(18px, env(safe-area-inset-top, 18px));
+      gap: 12px;
     }
-    .title-main { font-size: clamp(46px, 12.5vw, 82px); }
+    .title-main { font-size: clamp(38px, 10.5vw, 60px); }
     .gear-toggle { width: 36px; height: 36px; font-size: 16px; }
     .swatch-dot { width: 18px; height: 18px; }
   }
@@ -293,7 +277,7 @@
 
   let VW = window.innerWidth, VH = window.innerHeight, dpr = 1;
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
     VW = window.innerWidth;
     VH = window.innerHeight;
     [bgCanvas, canvas].forEach((c) => {
@@ -308,27 +292,6 @@
   }
   window.addEventListener('resize', resize);
   resize();
-
-  // Pre-baked 128x128 radial glow sprites (eliminates 60+ per-frame createRadialGradient calls!)
-  function makeGlowSprite(inner, mid, outer) {
-    const c = document.createElement('canvas');
-    c.width = 128; c.height = 128;
-    const gctx = c.getContext('2d');
-    const g = gctx.createRadialGradient(64, 64, 1, 64, 64, 64);
-    g.addColorStop(0, inner);
-    g.addColorStop(0.35, mid);
-    g.addColorStop(1, outer);
-    gctx.fillStyle = g;
-    gctx.fillRect(0, 0, 128, 128);
-    return c;
-  }
-  const spriteWarm = makeGlowSprite('rgba(255,253,238,0.95)', 'rgba(255,214,120,0.45)', 'rgba(255,180,60,0)');
-  const spriteSoft = makeGlowSprite('rgba(255,250,235,0.65)', 'rgba(255,230,180,0.22)', 'rgba(255,220,160,0)');
-  function drawSprite(targetCtx, sprite, cx, cy, r, alpha = 1) {
-    if (alpha <= 0.01) return;
-    targetCtx.globalAlpha = alpha;
-    targetCtx.drawImage(sprite, cx - r, cy - r, r * 2, r * 2);
-  }
 
   // High-resolution 3:4 artboard buffers (1500 x 2000) downsampled from 6K originals!
   const AW = 1500, AH = 2000;
@@ -364,30 +327,31 @@
     }
   ];
 
-  // Lazy-load tree assets: only load active tree on startup (cuts initial load by 67%!)
-  const treeAssets = TREES.map(() => ({ p: null, w: null, n: null, loading: false, ready: false }));
+  // Preload all 3 6K-sourced trees (pencil, water, night)
+  const treeAssets = TREES.map((_, i) => {
+    const p = new Image(), w = new Image(), n = new Image();
+    p.src = `assets/t${i + 1}-pencil.png?v=5`;
+    w.src = `assets/t${i + 1}-water.png?v=5`;
+    n.src = `assets/t${i + 1}-night.png?v=5`;
+    return { p, w, n, ready: false };
+  });
+
   let activeTreeIdx = 0;
   let started = false;
-
-  function loadTree(idx, onReady) {
-    const slot = treeAssets[idx];
-    if (slot.ready) { if (onReady) onReady(); return; }
-    if (slot.loading) return;
-    slot.loading = true;
-    slot.p = new Image(); slot.w = new Image(); slot.n = new Image();
-    const check = () => {
-      if (!slot.ready && slot.p.complete && slot.w.complete && slot.n.complete && slot.p.naturalWidth > 0) {
-        slot.ready = true;
-        if (!started && idx === activeTreeIdx) { started = true; startSketch(); }
-        if (onReady && idx === activeTreeIdx) onReady();
+  function checkReady() {
+    treeAssets.forEach((a) => {
+      if (!a.ready && a.p.complete && a.w.complete && a.n.complete && a.p.naturalWidth > 0) {
+        a.ready = true;
       }
-    };
-    slot.p.onload = check; slot.w.onload = check; slot.n.onload = check;
-    slot.p.src = `assets/t${idx + 1}-pencil.png?v=5`;
-    slot.w.src = `assets/t${idx + 1}-water.png?v=5`;
-    slot.n.src = `assets/t${idx + 1}-night.png?v=5`;
+    });
+    if (!started && treeAssets[0].ready) {
+      started = true;
+      startSketch();
+    }
   }
-  loadTree(0);
+  treeAssets.forEach((a) => {
+    a.p.onload = checkReady; a.w.onload = checkReady; a.n.onload = checkReady;
+  });
 
   const STAR_UV = { x: 0.500, y: 0.112 };
   const LANTERNS = TREES[0].lanterns;
@@ -604,13 +568,13 @@
     if (linePaths.length > 0) penPos = { ...linePaths[0].pts[0] };
   }
 
-  // Larger, fuller tree placement now that bottom bar is moved to right gear!
+  // Tree placement leaving clean breathing room at top for Merry Christmas
   function getTreeRect() {
     const isPortrait = VW < 960 || VH > VW * 1.05;
-    const topPad = isPortrait ? 0 : -Math.round(VH * 0.015);
-    const bottomPad = isPortrait ? 16 : 16;
-    const availH = Math.max(280, VH - topPad - bottomPad);
-    const maxW = isPortrait ? VW * 1.05 : VW * 0.72;
+    const topPad = isPortrait ? Math.max(72, VH * 0.095) : Math.max(68, VH * 0.09);
+    const bottomPad = isPortrait ? 18 : 18;
+    const availH = Math.max(260, VH - topPad - bottomPad);
+    const maxW = isPortrait ? VW * 1.02 : VW * 0.68;
     let h = availH;
     let w = h * (3 / 4);
     if (w > maxW) { w = maxW; h = w * (4 / 3); }
@@ -686,78 +650,10 @@
     bgCtx.save();
     bgCtx.globalAlpha = alpha;
 
-    // 0. Soft Flowing Northern Aurora Curtains in upper sky
-    bgCtx.save();
-    bgCtx.globalCompositeOperation = 'lighter';
-    const auroras = [
-      { y0: 0.10, x0: -0.05, x1: 0.58, amp: 0.04, ph: 0.4, w: 68, a: 0.14 },
-      { y0: 0.14, x0: 0.35,  x1: 1.05, amp: 0.045, ph: 2.3, w: 76, a: 0.14 }
-    ];
-    auroras.forEach((au) => {
-      bgCtx.beginPath();
-      for (let i = 0; i <= 14; i++) {
-        const u = i / 14;
-        const x = (au.x0 + (au.x1 - au.x0) * u) * VW;
-        const y = VH * au.y0 + Math.sin(u * Math.PI * 2.2 + time * 0.38 + au.ph) * (VH * au.amp);
-        if (i === 0) bgCtx.moveTo(x, y); else bgCtx.lineTo(x, y);
-      }
-      const ag = bgCtx.createLinearGradient(au.x0 * VW, 0, au.x1 * VW, 0);
-      ag.addColorStop(0, rgb(curCol.halo, 0));
-      ag.addColorStop(0.5, rgb(curCol.halo, au.a));
-      ag.addColorStop(1, rgb(curCol.washTop, 0));
-      bgCtx.strokeStyle = ag;
-      bgCtx.lineWidth = au.w;
-      bgCtx.lineCap = 'round';
-      bgCtx.stroke();
-    });
-    bgCtx.restore();
-
-    // 0.5. Delicate Glowing Crescent Moon in upper-left sky
-    {
-      const mx = VW * (rect.isPortrait ? 0.14 : 0.12);
-      const my = VH * (rect.isPortrait ? 0.11 : 0.15);
-      const mr = rect.isPortrait ? 18 : 24;
-      bgCtx.save();
-      const mg = bgCtx.createRadialGradient(mx, my, 2, mx, my, mr * 3.2);
-      mg.addColorStop(0, 'rgba(255, 248, 220, 0.32)');
-      mg.addColorStop(1, 'rgba(255, 248, 220, 0)');
-      bgCtx.fillStyle = mg;
-      bgCtx.beginPath(); bgCtx.arc(mx, my, mr * 3.2, 0, Math.PI * 2); bgCtx.fill();
-
-      // Crescent via offscreen-free evenodd path
-      bgCtx.fillStyle = 'rgba(255, 248, 224, 0.88)';
-      bgCtx.beginPath();
-      bgCtx.arc(mx, my, mr, 0, Math.PI * 2);
-      bgCtx.fill();
-      bgCtx.fillStyle = rgb(curCol.bgEdge, 0.92);
-      bgCtx.beginPath();
-      bgCtx.arc(mx + mr * 0.38, my - mr * 0.22, mr * 0.88, 0, Math.PI * 2);
-      bgCtx.fill();
-      bgCtx.restore();
-    }
-
     for (const s of bgStars) {
       const a = 0.2 + 0.65 * (0.5 + 0.5 * Math.sin(time * 2.1 + s.p));
       bgCtx.fillStyle = `rgba(240, 246, 255, ${a})`;
       bgCtx.beginPath(); bgCtx.arc(s.x * VW, s.y * VH, s.r, 0, Math.PI * 2); bgCtx.fill();
-    }
-
-    // 1.5. Shooting Stars streaking gracefully across the winter sky
-    for (let i = shootingStars.length - 1; i >= 0; i--) {
-      const st = shootingStars[i];
-      if (st.life <= 0) continue;
-      bgCtx.save();
-      bgCtx.globalCompositeOperation = 'lighter';
-      const tx = st.x - st.vx * 0.14;
-      const ty = st.y - st.vy * 0.14;
-      const lg = bgCtx.createLinearGradient(tx, ty, st.x, st.y);
-      lg.addColorStop(0, 'rgba(255, 255, 255, 0)');
-      lg.addColorStop(1, `rgba(255, 248, 224, ${st.life * 0.9})`);
-      bgCtx.strokeStyle = lg;
-      bgCtx.lineWidth = 2.0;
-      bgCtx.lineCap = 'round';
-      bgCtx.beginPath(); bgCtx.moveTo(tx, ty); bgCtx.lineTo(st.x, st.y); bgCtx.stroke();
-      bgCtx.restore();
     }
 
     bgCtx.save();
@@ -923,11 +819,11 @@
   treeBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const idx = Number(btn.dataset.tree);
+      if (!treeAssets[idx] || !treeAssets[idx].ready) return;
       activeTreeIdx = idx;
       treeBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
       gearDock.classList.remove('open');
-      loadTree(idx, () => startSketch());
-      if (treeAssets[idx].ready) startSketch();
+      startSketch();
     });
   });
 
@@ -1096,24 +992,6 @@
       }
     } else if (stage === 'night') {
       nightBlend = Math.min(1, nightBlend + dt * 0.72);
-      // Spawn periodic wishing shooting stars
-      nextMeteorIn -= dt;
-      if (nextMeteorIn <= 0) {
-        nextMeteorIn = 3.2 + Math.random() * 4.5;
-        const fromLeft = Math.random() < 0.65;
-        shootingStars.push({
-          x: VW * (fromLeft ? (0.1 + Math.random() * 0.4) : (0.5 + Math.random() * 0.4)),
-          y: VH * (0.05 + Math.random() * 0.2),
-          vx: (fromLeft ? 1 : -1) * (320 + Math.random() * 200),
-          vy: 140 + Math.random() * 110,
-          life: 1.0
-        });
-      }
-      for (let i = shootingStars.length - 1; i >= 0; i--) {
-        const st = shootingStars[i];
-        st.x += st.vx * dt; st.y += st.vy * dt; st.life -= dt * 1.15;
-        if (st.life <= 0) shootingStars.splice(i, 1);
-      }
     }
 
     // 3. Full-Bleed Sketchbook Paper Background -> 6-Color Winter Night Sky (on bgCanvas behind Merry Christmas!)
@@ -1241,16 +1119,25 @@
       curTree.lanterns.forEach((l) => {
         const lx = rect.x + rect.w * l.x, ly = rect.y + rect.h * l.y;
         const fl = 0.78 + 0.22 * Math.sin(time * 5.2 + l.phase) * Math.cos(time * 2.3 + l.phase);
-        drawSprite(ctx, spriteWarm, lx, ly, rect.w * 0.074 * fl, 0.85 * magic);
+        const lg = ctx.createRadialGradient(lx, ly, 2, lx, ly, rect.w * 0.072 * fl);
+        lg.addColorStop(0, `rgba(255, 252, 232, ${0.85 * magic})`);
+        lg.addColorStop(0.38, rgb(curCol.halo, 0.46 * magic));
+        lg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = lg;
+        ctx.beginPath(); ctx.arc(lx, ly, rect.w * 0.072 * fl, 0, Math.PI * 2); ctx.fill();
       });
 
       curTree.lights.forEach(([fxU, fyU], i) => {
         const fx = rect.x + rect.w * fxU, fy = rect.y + rect.h * fyU;
         const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * (1.9 + (i % 5) * 0.42) + i * 0.93));
         const rad = rect.w * (0.024 + tw * 0.026);
-        drawSprite(ctx, spriteWarm, fx, fy, rad, 0.85 * tw * magic);
+        const fg = ctx.createRadialGradient(fx, fy, 1, fx, fy, rad);
+        fg.addColorStop(0, `rgba(255, 253, 238, ${0.86 * tw * magic})`);
+        fg.addColorStop(0.4, rgb(curCol.halo, 0.42 * tw * magic));
+        fg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.arc(fx, fy, rad, 0, Math.PI * 2); ctx.fill();
       });
-      ctx.globalAlpha = 1;
 
       CRYSTAL_GLINTS.forEach((c) => {
         const gl = Math.pow(Math.max(0, Math.sin(time * 1.8 + c.phase)), 10);
@@ -1282,21 +1169,9 @@
       }
     }
 
-    // 8. Full-Screen Gentle Winter Snowfall & Rising Golden Fireflies (time-normalized)
+    // 8. Full-Screen Gentle Winter Snowfall (clean & serene)
     if (nightBlend > 0.15) {
       const sa = (nightBlend - 0.15) / 0.85;
-      // Rising warm golden fireflies (sprite-accelerated!)
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      for (const ff of fireflies) {
-        ff.y += ff.vy * f60;
-        ff.x += Math.sin(time * 1.4 + ff.p) * 0.00035 * f60;
-        if (ff.y < 0.22) { ff.y = 0.92; ff.x = 0.18 + Math.random() * 0.64; }
-        const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * 2.8 + ff.p));
-        drawSprite(ctx, spriteWarm, ff.x * VW, ff.y * VH, ff.r * 3.8, 0.72 * tw * sa);
-      }
-      ctx.restore();
-
       for (const fl of snow) {
         fl.y += fl.vy * f60;
         fl.x += (fl.vx + Math.sin(time * 0.75 + fl.p) * 0.0003) * f60;
@@ -1305,14 +1180,16 @@
         if (fl.x > 1.03) fl.x = -0.03;
         const sx = fl.x * VW, sy = fl.y * VH;
         if (fl.bokeh) {
-          drawSprite(ctx, spriteSoft, sx, sy, fl.r * 3.2, 0.45 * sa);
+          const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, fl.r * 3.4);
+          g.addColorStop(0, rgb(curCol.spark, 0.36 * sa));
+          g.addColorStop(1, rgb(curCol.spark, 0));
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(sx, sy, fl.r * 3.4, 0, Math.PI * 2); ctx.fill();
         } else {
-          ctx.globalAlpha = 1;
           ctx.fillStyle = `rgba(255, 255, 255, ${0.65 * sa})`;
           ctx.beginPath(); ctx.arc(sx, sy, fl.r * 0.65, 0, Math.PI * 2); ctx.fill();
         }
       }
-      ctx.globalAlpha = 1;
     }
 
     // 9. Interactive Stardust Sparkles & Graphite Dust
