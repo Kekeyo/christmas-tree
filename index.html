@@ -894,20 +894,20 @@
       ctx.globalCompositeOperation = 'lighter';
 
       const sx = rect.x + rect.w * STAR_UV.x, sy = rect.y + rect.h * STAR_UV.y;
-      const sp = 0.86 + 0.16 * Math.sin(time * 2.8);
-      const sg = ctx.createRadialGradient(sx, sy, 3, sx, sy, rect.w * 0.2 * sp);
-      sg.addColorStop(0, `rgba(255, 254, 240, ${0.78 * magic})`);
-      sg.addColorStop(0.32, rgb(curCol.halo, 0.46 * magic));
+      const sp = 0.88 + 0.12 * Math.sin(time * 2.6);
+      const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, rect.w * 0.17 * sp);
+      sg.addColorStop(0, `rgba(255, 252, 236, ${0.32 * magic})`);
+      sg.addColorStop(0.35, rgb(curCol.halo, 0.24 * magic));
       sg.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = sg;
-      ctx.beginPath(); ctx.arc(sx, sy, rect.w * 0.2 * sp, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx, sy, rect.w * 0.17 * sp, 0, Math.PI * 2); ctx.fill();
 
       ctx.save();
-      ctx.translate(sx, sy); ctx.rotate(time * 0.14);
+      ctx.translate(sx, sy); ctx.rotate(time * 0.12);
       for (let i = 0; i < 4; i++) {
         ctx.rotate(Math.PI / 4);
-        ctx.fillStyle = rgb(curCol.spark, 0.22 * magic * sp);
-        ctx.beginPath(); ctx.ellipse(0, 0, rect.w * 0.15 * sp, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = rgb(curCol.spark, 0.14 * magic * sp);
+        ctx.beginPath(); ctx.ellipse(0, 0, rect.w * 0.13 * sp, 1.8, 0, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
 
