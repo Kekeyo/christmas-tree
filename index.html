@@ -115,15 +115,14 @@
   }
   body.night .footer-wish { opacity: 1; }
 
-  /* Right-side Vertical Collapsible Gear Dock */
+  /* Bottom-Right Vertical Collapsible Gear Dock (opens UPWARD!) */
   .gear-dock {
     position: fixed;
-    right: max(12px, env(safe-area-inset-right, 12px));
-    top: 50%;
-    transform: translateY(-50%);
+    right: max(14px, env(safe-area-inset-right, 14px));
+    bottom: max(16px, env(safe-area-inset-bottom, 16px));
     z-index: 25;
     display: flex;
-    flex-direction: column;
+    flex-direction: column-reverse;
     align-items: center;
     gap: 10px;
   }
@@ -156,13 +155,14 @@
     -webkit-backdrop-filter: blur(16px);
     box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
     opacity: 0;
-    transform: translateX(16px) scale(0.92);
+    transform: translateY(14px) scale(0.92);
+    transform-origin: bottom center;
     pointer-events: none;
     transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
   }
   .gear-dock.open .gear-panel {
     opacity: 1;
-    transform: translateX(0) scale(1);
+    transform: translateY(0) scale(1);
     pointer-events: auto;
   }
 
