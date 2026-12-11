@@ -311,9 +311,9 @@
   // Preload all 4 trees (pencil, water, night)
   const treeAssets = TREES.map((_, i) => {
     const p = new Image(), w = new Image(), n = new Image();
-    p.src = `assets/t${i + 1}-pencil.png`;
-    w.src = `assets/t${i + 1}-water.png`;
-    n.src = `assets/t${i + 1}-night.png`;
+    p.src = `assets/t${i + 1}-pencil.png?v=3`;
+    w.src = `assets/t${i + 1}-water.png?v=3`;
+    n.src = `assets/t${i + 1}-night.png?v=3`;
     return { p, w, n, ready: false };
   });
 
