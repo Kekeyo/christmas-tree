@@ -76,43 +76,85 @@
   .side-stamp .note { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; margin-top: 4px; }
   body.night .side-stamp { color: rgba(255, 232, 182, 0.42); }
 
-  /* Floating bottom control dock */
-  .float-bar {
+  /* Right-side Vertical Collapsible Gear Dock */
+  .gear-dock {
     position: fixed;
-    bottom: max(14px, env(safe-area-inset-bottom, 14px));
-    left: 50%; transform: translateX(-50%);
-    z-index: 20;
-    display: flex; align-items: center; gap: 10px;
-    padding: 8px 14px; border-radius: 999px;
-    background: rgba(14, 18, 28, 0.64);
-    border: 1px solid rgba(255, 235, 190, 0.2);
+    right: max(12px, env(safe-area-inset-right, 12px));
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .gear-toggle {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(16, 20, 32, 0.56);
+    border: 1px solid rgba(255, 235, 190, 0.28);
+    color: rgba(255, 248, 232, 0.92);
+    font-size: 18px;
+    cursor: pointer;
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.42);
-    max-width: calc(100vw - 20px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1), background 0.25s ease;
   }
-  .swatches { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .gear-toggle:hover { background: rgba(28, 34, 52, 0.78); }
+  .gear-dock.open .gear-toggle { transform: rotate(90deg); background: rgba(201, 161, 59, 0.32); border-color: rgba(255, 224, 150, 0.65); }
+
+  .gear-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 8px;
+    border-radius: 999px;
+    background: rgba(14, 18, 28, 0.68);
+    border: 1px solid rgba(255, 235, 190, 0.22);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transform: translateX(16px) scale(0.92);
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+  .gear-dock.open .gear-panel {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    pointer-events: auto;
+  }
+
+  .swatches { display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .swatch-dot {
     width: 20px; height: 20px; border-radius: 50%;
     border: 2px solid rgba(255, 255, 255, 0.28);
     cursor: pointer;
     transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
   }
-  .swatch-dot:hover { transform: scale(1.15); }
+  .swatch-dot:hover { transform: scale(1.16); }
   .swatch-dot.active {
-    border-color: #ffffff; transform: scale(1.16);
-    box-shadow: 0 0 12px rgba(255, 255, 255, 0.7);
+    border-color: #ffffff; transform: scale(1.18);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.72);
   }
-  .sep { width: 1px; height: 18px; background: rgba(255, 255, 255, 0.16); flex-shrink: 0; }
-  .btn-group { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .sep { width: 18px; height: 1px; background: rgba(255, 255, 255, 0.16); }
+  .btn-group { display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .mini-btn {
-    background: transparent; border: none;
+    width: 30px; height: 30px;
+    background: transparent; border: 1px solid transparent;
     color: rgba(255, 248, 235, 0.88);
-    font-size: 12px; padding: 5px 9px; border-radius: 999px;
-    cursor: pointer; white-space: nowrap;
+    font-size: 14px; border-radius: 50%;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
     transition: all 0.2s ease;
   }
-  .mini-btn:hover, .mini-btn.active { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+  .mini-btn:hover, .mini-btn.active {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 230, 175, 0.35);
+    color: #ffffff;
+  }
 
   /* Mobile Portrait & Tablet Layout Adaptation */
   @media (max-width: 960px), (orientation: portrait) {
@@ -122,14 +164,8 @@
       gap: clamp(16px, 5vw, 48px);
     }
     .title-main { font-size: clamp(46px, 12.5vw, 82px); }
-
-    .float-bar {
-      flex-wrap: wrap; justify-content: center;
-      border-radius: 20px; padding: 8px 12px; gap: 8px 10px;
-    }
-    .sep { display: none; }
+    .gear-toggle { width: 36px; height: 36px; font-size: 16px; }
     .swatch-dot { width: 18px; height: 18px; }
-    .mini-btn { font-size: 11px; padding: 4px 8px; }
   }
 </style>
 </head>
@@ -149,20 +185,23 @@
   <div class="note">NOËL ATELIER</div>
 </div>
 
-<div class="float-bar">
-  <div class="swatches" title="点击切换灯光色调，或开启自动渐变">
-    <button class="swatch-dot active" data-idx="0" style="background: linear-gradient(135deg, #f5d77a, #b8871c);" title="暖金烛光"></button>
-    <button class="swatch-dot" data-idx="1" style="background: linear-gradient(135deg, #6dc8ff, #153566);" title="冰雪蓝调"></button>
-    <button class="swatch-dot" data-idx="2" style="background: linear-gradient(135deg, #ffffff, #d9cdb8);" title="冰雪象牙"></button>
-    <button class="swatch-dot" data-idx="3" style="background: linear-gradient(135deg, #c9384a, #5c101a);" title="丝绒酒红"></button>
-    <button class="swatch-dot" data-idx="4" style="background: linear-gradient(135deg, #ff9ec2, #7a2648);" title="玫瑰香槟"></button>
-    <button class="swatch-dot" data-idx="5" style="background: linear-gradient(135deg, #b482ff, #2a1859);" title="星空紫罗兰"></button>
-  </div>
-  <div class="sep"></div>
-  <div class="btn-group">
-    <button class="mini-btn active" id="autoCycleBtn">🌈 自动渐变</button>
-    <button class="mini-btn" id="replayBtn">✏️ 重播</button>
-    <button class="mini-btn active" id="musicBtn">🔔 音乐: 开</button>
+<div class="gear-dock" id="gearDock">
+  <button class="gear-toggle" id="gearToggle" title="展开/收起控制面板">⚙️</button>
+  <div class="gear-panel">
+    <div class="swatches" title="切换灯光色调">
+      <button class="swatch-dot active" data-idx="0" style="background: linear-gradient(135deg, #f5d77a, #b8871c);" title="暖金烛光"></button>
+      <button class="swatch-dot" data-idx="1" style="background: linear-gradient(135deg, #6dc8ff, #153566);" title="冰雪蓝调"></button>
+      <button class="swatch-dot" data-idx="2" style="background: linear-gradient(135deg, #ffffff, #d9cdb8);" title="冰雪象牙"></button>
+      <button class="swatch-dot" data-idx="3" style="background: linear-gradient(135deg, #c9384a, #5c101a);" title="丝绒酒红"></button>
+      <button class="swatch-dot" data-idx="4" style="background: linear-gradient(135deg, #ff9ec2, #7a2648);" title="玫瑰香槟"></button>
+      <button class="swatch-dot" data-idx="5" style="background: linear-gradient(135deg, #b482ff, #2a1859);" title="星空紫罗兰"></button>
+    </div>
+    <div class="sep"></div>
+    <div class="btn-group">
+      <button class="mini-btn active" id="autoCycleBtn" title="自动渐变：开/关">🌈</button>
+      <button class="mini-btn" id="replayBtn" title="重播手绘素描">✏️</button>
+      <button class="mini-btn active" id="musicBtn" title="八音盒音乐：开/关">🔔</button>
+    </div>
   </div>
 </div>
 
@@ -212,22 +251,27 @@
     [bgCanvas, canvas].forEach((c) => {
       c.width = VW * dpr;
       c.height = VH * dpr;
-      c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+      const c2 = c.getContext('2d');
+      c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c2.imageSmoothingEnabled = true;
+      c2.imageSmoothingQuality = 'high';
     });
     paperPattern = bgCtx.createPattern(paperTile, 'repeat');
   }
   window.addEventListener('resize', resize);
   resize();
 
-  // Internal 3:4 artboard buffers (100% transparent paper -> zero rectangular border!)
-  const AW = 768, AH = 1024;
+  // High-resolution 2x internal 3:4 artboard buffers (1536 x 2048) for crisp Retina rendering!
+  const AW = 1536, AH = 2048;
   const revealMask = document.createElement('canvas');
   revealMask.width = AW; revealMask.height = AH;
   const rmCtx = revealMask.getContext('2d');
+  rmCtx.imageSmoothingEnabled = true; rmCtx.imageSmoothingQuality = 'high';
 
   const sketchBuf = document.createElement('canvas');
   sketchBuf.width = AW; sketchBuf.height = AH;
   const sbCtx = sketchBuf.getContext('2d');
+  sbCtx.imageSmoothingEnabled = true; sbCtx.imageSmoothingQuality = 'high';
 
   const imgPencilLines = new Image();
   const imgWaterClean = new Image();
@@ -299,30 +343,33 @@
   // =========================================================================
   const artistPaths = []; // Each: { pts: [{x,y},...], r: brushRadius, speed: px/frame }
   function addPath(rawPts, r = 24, speed = 7.5) {
-    // Subdivide smoothly so pencil glides naturally along every curve
+    // Subdivide smoothly in 2x artboard space (1536 x 2048)
+    const S = 2;
     const pts = [];
     for (let i = 0; i < rawPts.length - 1; i++) {
-      const a = rawPts[i], b = rawPts[i + 1];
+      const a = { x: rawPts[i].x * S, y: rawPts[i].y * S };
+      const b = { x: rawPts[i + 1].x * S, y: rawPts[i + 1].y * S };
       const dist = Math.hypot(b.x - a.x, b.y - a.y);
-      const steps = Math.max(2, Math.ceil(dist / 6));
+      const steps = Math.max(2, Math.ceil(dist / 12));
       for (let s = 0; s < steps; s++) {
         const u = s / steps;
         pts.push({
-          x: a.x + (b.x - a.x) * u + (Math.random() - 0.5) * 2.2,
-          y: a.y + (b.y - a.y) * u + (Math.random() - 0.5) * 2.2
+          x: a.x + (b.x - a.x) * u + (Math.random() - 0.5) * 4.4,
+          y: a.y + (b.y - a.y) * u + (Math.random() - 0.5) * 4.4
         });
       }
     }
-    pts.push({ ...rawPts[rawPts.length - 1] });
-    artistPaths.push({ pts, r, speed });
+    const last = rawPts[rawPts.length - 1];
+    pts.push({ x: last.x * S, y: last.y * S });
+    artistPaths.push({ pts, r: r * S, speed });
   }
 
   function buildHumanArtistPaths() {
     artistPaths.length = 0;
-    const cx = AW * 0.5;
+    const cx = 768 * 0.5;
 
     // 1. Artist starts by sketching the 8-Pointed Star Topper at the crown!
-    const sx = AW * STAR_UV.x, sy = AH * STAR_UV.y;
+    const sx = 768 * STAR_UV.x, sy = 1024 * STAR_UV.y;
     const starPts = [];
     for (let i = 0; i <= 16; i++) {
       const a = (i * Math.PI) / 8 - Math.PI / 2;
@@ -365,7 +412,7 @@
 
     // 4. Individual ornaments & lanterns (little circular/vertical pencil strokes!)
     LANTERNS.forEach((l) => {
-      const lx = AW * l.x, ly = AH * l.y;
+      const lx = 768 * l.x, ly = 1024 * l.y;
       addPath([
         { x: lx - 14, y: ly - 22 }, { x: lx + 14, y: ly - 22 },
         { x: lx + 14, y: ly + 24 }, { x: lx - 14, y: ly + 24 }, { x: lx - 14, y: ly - 22 }
@@ -442,18 +489,18 @@
     if (artistPaths.length > 0) penPos = { ...artistPaths[0].pts[0] };
   }
 
-  // Larger, bolder tree placement closer to the top!
+  // Larger, fuller tree placement now that bottom bar is moved to right gear!
   function getTreeRect() {
     const isPortrait = VW < 960 || VH > VW * 1.05;
     const topPad = isPortrait ? 0 : -Math.round(VH * 0.015);
-    const bottomPad = isPortrait ? 66 : 56;
+    const bottomPad = isPortrait ? 16 : 16;
     const availH = Math.max(280, VH - topPad - bottomPad);
-    const maxW = isPortrait ? VW * 1.05 : VW * 0.68;
+    const maxW = isPortrait ? VW * 1.05 : VW * 0.72;
     let h = availH;
     let w = h * (3 / 4);
     if (w > maxW) { w = maxW; h = w * (4 / 3); }
     const x = (VW - w) * 0.5;
-    const y = topPad + (availH - h) * 0.42;
+    const y = topPad + (availH - h) * 0.48;
     return { x, y, w, h, isPortrait };
   }
 
@@ -671,6 +718,13 @@
     window.addEventListener(ev, unlockMusic, { once: true, passive: true });
   });
 
+  // Right-side Gear Menu Toggle
+  const gearDock = document.getElementById('gearDock');
+  document.getElementById('gearToggle').addEventListener('click', (e) => {
+    e.stopPropagation();
+    gearDock.classList.toggle('open');
+  });
+
   // UI Controls
   dots.forEach((d, idx) => {
     d.addEventListener('click', () => {
@@ -691,12 +745,16 @@
     autoCycle = !autoCycle;
     autoCycleBtn.classList.toggle('active', autoCycle);
   });
-  document.getElementById('replayBtn').addEventListener('click', startSketch);
+  document.getElementById('replayBtn').addEventListener('click', () => {
+    gearDock.classList.remove('open');
+    startSketch();
+  });
   const musicBtn = document.getElementById('musicBtn');
   musicBtn.addEventListener('click', () => {
     musicOn = !musicOn;
     musicBtn.classList.toggle('active', musicOn);
-    musicBtn.textContent = musicOn ? '🔔 音乐: 开' : '🔔 音乐: 关';
+    musicBtn.title = musicOn ? '八音盒音乐：开' : '八音盒音乐：关';
+    musicBtn.textContent = musicOn ? '🔔' : '🔕';
     clearTimeout(musicTimer);
     musicTimer = null;
     if (musicOn) stepMusic();
