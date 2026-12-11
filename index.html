@@ -361,12 +361,36 @@
   }
 
   // =========================================================================
-  // HUMAN ARTIST DRAWING PATHS (True Hand-Drawn Sequence: Construction -> Star
-  // -> Layered Boughs -> Flowing Ribbons -> Ornaments -> Gifts -> Shading!)
+  // TRUE HUMAN-PACED ARTIST DRAWING ENGINE
+  // Stage 1A: Crisp graphite line-art outlining (real pencil strokes on paper!)
+  // Stage 1B: Directional pine-needle hatching strokes revealing full pencil detail
+  // (Zero fake margin-note strokes in empty air!)
   // =========================================================================
-  const artistPaths = []; // Each: { pts: [{x,y},...], r: brushRadius, speed: px/frame }
-  function addPath(rawPts, r = 24, speed = 7.5) {
-    // Subdivide smoothly in 1500 x 2000 artboard space (scale 1.953 from 768x1024)
+  const linePaths = [];   // Drawn directly as fine textured graphite lines
+  const hatchPaths = [];  // Fine directional strokes that reveal t*-pencil.png
+
+  function addLinePath(rawPts, speed = 6.5) {
+    const S = 1.953;
+    const pts = [];
+    for (let i = 0; i < rawPts.length - 1; i++) {
+      const a = { x: rawPts[i].x * S, y: rawPts[i].y * S };
+      const b = { x: rawPts[i + 1].x * S, y: rawPts[i + 1].y * S };
+      const dist = Math.hypot(b.x - a.x, b.y - a.y);
+      const steps = Math.max(2, Math.ceil(dist / 7));
+      for (let s = 0; s < steps; s++) {
+        const u = s / steps;
+        pts.push({
+          x: a.x + (b.x - a.x) * u + (Math.random() - 0.5) * 3.0,
+          y: a.y + (b.y - a.y) * u + (Math.random() - 0.5) * 3.0
+        });
+      }
+    }
+    const last = rawPts[rawPts.length - 1];
+    pts.push({ x: last.x * S, y: last.y * S });
+    linePaths.push({ pts, speed });
+  }
+
+  function addHatchPath(rawPts, rx = 38, ry = 14, ang = -0.35, speed = 8.5) {
     const S = 1.953;
     const pts = [];
     for (let i = 0; i < rawPts.length - 1; i++) {
@@ -377,139 +401,131 @@
       for (let s = 0; s < steps; s++) {
         const u = s / steps;
         pts.push({
-          x: a.x + (b.x - a.x) * u + (Math.random() - 0.5) * 3.6,
-          y: a.y + (b.y - a.y) * u + (Math.random() - 0.5) * 3.6
+          x: a.x + (b.x - a.x) * u + (Math.random() - 0.5) * 4.0,
+          y: a.y + (b.y - a.y) * u + (Math.random() - 0.5) * 4.0
         });
       }
     }
     const last = rawPts[rawPts.length - 1];
     pts.push({ x: last.x * S, y: last.y * S });
-    artistPaths.push({ pts, r: r * S, speed });
+    hatchPaths.push({ pts, rx: rx * S, ry: ry * S, ang, speed });
   }
 
   function buildHumanArtistPaths() {
-    artistPaths.length = 0;
+    linePaths.length = 0;
+    hatchPaths.length = 0;
     const cx = 768 * 0.5;
 
-    // 1. Artist starts by sketching the 8-Pointed Star Topper at the crown!
-    const sx = 768 * STAR_UV.x, sy = 1024 * STAR_UV.y;
+    // --- PART A: Fine Graphite Outline Sketching (what a real illustrator draws first!) ---
+    // 1. 8-Pointed Star Topper
+    const sx = 768 * 0.5, sy = 1024 * 0.112;
     const starPts = [];
     for (let i = 0; i <= 16; i++) {
       const a = (i * Math.PI) / 8 - Math.PI / 2;
-      const rad = i % 2 === 0 ? 78 : 26;
+      const rad = i % 2 === 0 ? 74 : 24;
       starPts.push({ x: sx + Math.cos(a) * rad, y: sy + Math.sin(a) * rad });
     }
-    addPath(starPts, 28, 7.2);
+    addLinePath(starPts, 5.8);
 
-    // 2. Next, artist sketches the left & right pine tree outer contours from top to bottom
-    addPath([
-      { x: cx, y: 195 }, { x: cx - 55, y: 290 }, { x: cx - 115, y: 420 },
-      { x: cx - 185, y: 580 }, { x: cx - 260, y: 785 }
-    ], 26, 7.8);
-    addPath([
-      { x: cx, y: 195 }, { x: cx + 55, y: 290 }, { x: cx + 115, y: 420 },
-      { x: cx + 185, y: 580 }, { x: cx + 260, y: 785 }
-    ], 26, 7.8);
+    // 2. Left & Right Cone Silhouettes
+    addLinePath([{ x: cx, y: 185 }, { x: cx - 52, y: 295 }, { x: cx - 120, y: 445 }, { x: cx - 195, y: 615 }, { x: cx - 265, y: 785 }], 7.2);
+    addLinePath([{ x: cx, y: 185 }, { x: cx + 52, y: 295 }, { x: cx + 120, y: 445 }, { x: cx + 195, y: 615 }, { x: cx + 265, y: 785 }], 7.2);
 
-    // 3. Layer-by-layer pine boughs & cascading champagne ribbons (top -> bottom, organic S-sweeps!)
+    // 3. Layered Pine Bough Sweeps (top -> bottom)
     const tiers = [
-      { y: 245, w: 72 },
-      { y: 325, w: 120 },
-      { y: 415, w: 168 },
-      { y: 515, w: 215 },
-      { y: 620, w: 252 },
-      { y: 725, w: 278 },
-      { y: 795, w: 290 }
+      { y: 245, w: 68 }, { y: 325, w: 118 }, { y: 415, w: 168 },
+      { y: 515, w: 215 }, { y: 620, w: 252 }, { y: 725, w: 278 }, { y: 795, w: 288 }
     ];
     tiers.forEach((t, idx) => {
       const dir = idx % 2 === 0 ? 1 : -1;
       const curve = [];
       for (let s = 0; s <= 12; s++) {
         const u = s / 12;
-        const x = cx + dir * (-t.w + u * t.w * 2);
-        const y = t.y + Math.sin(u * Math.PI) * 26 + Math.cos(u * Math.PI * 3) * 8;
-        curve.push({ x, y });
+        curve.push({
+          x: cx + dir * (-t.w + u * t.w * 2),
+          y: t.y + Math.sin(u * Math.PI) * 24 + Math.cos(u * Math.PI * 3) * 8
+        });
       }
-      addPath(curve, 34, 8.2);
+      addLinePath(curve, 7.6);
     });
 
-    // 4. Individual ornaments & lanterns (little circular/vertical pencil strokes!)
-    LANTERNS.forEach((l) => {
-      const lx = 768 * l.x, ly = 1024 * l.y;
-      addPath([
-        { x: lx - 14, y: ly - 22 }, { x: lx + 14, y: ly - 22 },
-        { x: lx + 14, y: ly + 24 }, { x: lx - 14, y: ly + 24 }, { x: lx - 14, y: ly - 22 }
-      ], 26, 7.0);
+    // 4. Base Basket & Gift Boxes
+    addLinePath([{ x: cx - 102, y: 830 }, { x: cx + 102, y: 830 }, { x: cx + 88, y: 905 }, { x: cx - 88, y: 905 }, { x: cx - 102, y: 830 }], 7.0);
+    [[145, 868], [225, 888], [540, 882], [620, 862]].forEach(([gx, gy]) => {
+      addLinePath([{ x: gx - 36, y: gy - 34 }, { x: gx + 36, y: gy - 34 }, { x: gx + 36, y: gy + 40 }, { x: gx - 36, y: gy + 40 }, { x: gx - 36, y: gy - 34 }], 7.5);
     });
 
-    // 5. Woven wicker basket & stacked gift boxes at the base (left -> right)
-    addPath([
-      { x: cx - 105, y: 830 }, { x: cx + 105, y: 830 },
-      { x: cx + 92, y: 905 }, { x: cx - 92, y: 905 }, { x: cx - 105, y: 830 }
-    ], 34, 7.6);
-    const giftBoxes = [
-      [135, 865], [215, 885], [290, 875], [465, 880], [545, 865], [625, 860]
-    ];
-    giftBoxes.forEach(([gx, gy]) => {
-      addPath([
-        { x: gx - 38, y: gy - 36 }, { x: gx + 38, y: gy - 36 },
-        { x: gx + 38, y: gy + 42 }, { x: gx - 38, y: gy + 42 }, { x: gx - 38, y: gy - 36 }
-      ], 34, 7.8);
+    // --- PART B: Fine Directional Hatching Strokes (reveals detailed graphite shading naturally!) ---
+    addHatchPath(starPts, 34, 16, -0.4, 8.5);
+    tiers.forEach((t, idx) => {
+      const dir = idx % 2 === 0 ? 1 : -1;
+      const curve = [];
+      for (let s = 0; s <= 10; s++) {
+        const u = s / 10;
+        curve.push({ x: cx + dir * (-t.w + u * t.w * 2), y: t.y + Math.sin(u * Math.PI) * 22 });
+      }
+      addHatchPath(curve, 48, 22, dir * -0.35, 9.2);
     });
-
-    // 6. Final artist shading & detail pass (fills remaining interior pine & handwritten margin notes!)
-    addPath([
-      { x: cx - 30, y: 230 }, { x: cx + 45, y: 310 }, { x: cx - 75, y: 400 },
-      { x: cx + 95, y: 495 }, { x: cx - 125, y: 590 }, { x: cx + 145, y: 690 },
-      { x: cx - 160, y: 780 }, { x: cx + 170, y: 815 }
-    ], 58, 9.5);
-
-    // Margin handwritten concept notes (left & right)
-    addPath([{ x: 90, y: 175 }, { x: 245, y: 205 }, { x: 110, y: 235 }], 42, 8.5);
-    addPath([{ x: 525, y: 95 }, { x: 685, y: 110 }], 40, 8.5);
-    addPath([{ x: 85, y: 360 }, { x: 240, y: 385 }], 42, 8.5);
-    addPath([{ x: 545, y: 360 }, { x: 695, y: 385 }], 42, 8.5);
-    addPath([{ x: 85, y: 515 }, { x: 220, y: 535 }], 42, 8.5);
-    addPath([{ x: 615, y: 445 }, { x: 675, y: 505 }, { x: 645, y: 585 }], 46, 8.5);
+    // Base & gifts shading pass
+    addHatchPath([{ x: 110, y: 875 }, { x: 280, y: 895 }, { x: 480, y: 895 }, { x: 655, y: 870 }], 56, 36, -0.25, 9.0);
+    // Final interior pine-needle fill sweep (ensures 100% of tree detail is revealed before watercolor!)
+    addHatchPath([
+      { x: cx, y: 205 }, { x: cx - 75, y: 315 }, { x: cx + 95, y: 405 },
+      { x: cx - 145, y: 505 }, { x: cx + 165, y: 605 }, { x: cx - 185, y: 715 }, { x: cx + 195, y: 805 }
+    ], 78, 34, -0.32, 10.5);
   }
   buildHumanArtistPaths();
 
-  // State machine: 'sketch' -> 'watercolor' -> 'night'
-  let stage = 'sketch';
+  // Persistent hand-drawn graphite line canvas (real pencil strokes on paper during Stage 1A!)
+  const lineCanvas = document.createElement('canvas');
+  lineCanvas.width = AW; lineCanvas.height = AH;
+  const lcCtx = lineCanvas.getContext('2d');
+
+  // State machine: 'lines' -> 'hatch' -> 'watercolor' -> 'night'
+  let stage = 'lines';
   let pathIdx = 0, ptIdx = 0;
-  let penLiftT = 0; // >0 when artist lifts pencil to move to next stroke
-  let penFrom = { x: AW * 0.5, y: 140 }, penTo = { x: AW * 0.5, y: 140 };
-  let penPos = { x: AW * 0.5, y: 140 };
+  let penLiftT = 0;
+  let penFrom = { x: AW * 0.5, y: 180 }, penTo = { x: AW * 0.5, y: 180 };
+  let penPos = { x: AW * 0.5, y: 180 };
   let waterBloom = 0, nightBlend = 0, holdTimer = 0, guideProg = 0;
 
-  function stampArtistBrush(x, y, radius) {
-    const g = rmCtx.createRadialGradient(x, y, radius * 0.12, x, y, radius);
-    g.addColorStop(0, 'rgba(0,0,0,0.96)');
-    g.addColorStop(0.58, 'rgba(0,0,0,0.58)');
+  function drawGraphiteSegment(p0, p1) {
+    const dist = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+    const steps = Math.max(1, Math.ceil(dist * 0.6));
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const x = p0.x + (p1.x - p0.x) * u + (Math.random() - 0.5) * 1.6;
+      const y = p0.y + (p1.y - p0.y) * u + (Math.random() - 0.5) * 1.6;
+      lcCtx.fillStyle = `rgba(48, 40, 34, ${0.32 + Math.random() * 0.35})`;
+      lcCtx.beginPath();
+      lcCtx.ellipse(x, y, 2.2 + Math.random() * 1.2, 1.5 + Math.random(), Math.random() * Math.PI, 0, Math.PI * 2);
+      lcCtx.fill();
+    }
+  }
+
+  function stampHatchStroke(x, y, rx, ry, ang) {
+    // Elongated directional pencil-shading stroke (never a blunt circle!)
+    rmCtx.save();
+    rmCtx.translate(x, y);
+    rmCtx.rotate(ang + (Math.random() - 0.5) * 0.18);
+    const g = rmCtx.createRadialGradient(0, 0, rx * 0.1, 0, 0, rx);
+    g.addColorStop(0, 'rgba(0,0,0,0.92)');
+    g.addColorStop(0.65, 'rgba(0,0,0,0.48)');
     g.addColorStop(1, 'rgba(0,0,0,0)');
     rmCtx.fillStyle = g;
-    rmCtx.beginPath(); rmCtx.arc(x, y, radius, 0, Math.PI * 2); rmCtx.fill();
-
-    // Subtle diagonal graphite grain strokes
-    rmCtx.strokeStyle = 'rgba(0,0,0,0.68)';
-    rmCtx.lineWidth = 3.2; rmCtx.lineCap = 'round';
-    for (let i = 0; i < 2; i++) {
-      const ox = (Math.random() - 0.5) * radius * 0.9;
-      const oy = (Math.random() - 0.5) * radius * 0.9;
-      rmCtx.beginPath();
-      rmCtx.moveTo(x + ox - 10, y + oy + 8);
-      rmCtx.lineTo(x + ox + 10, y + oy - 8);
-      rmCtx.stroke();
-    }
+    rmCtx.scale(1, ry / rx);
+    rmCtx.beginPath(); rmCtx.arc(0, 0, rx, 0, Math.PI * 2); rmCtx.fill();
+    rmCtx.restore();
   }
 
   function startSketch() {
     rmCtx.clearRect(0, 0, AW, AH);
-    stage = 'sketch';
+    lcCtx.clearRect(0, 0, AW, AH);
+    stage = 'lines';
     pathIdx = 0; ptIdx = 0; penLiftT = 0;
     guideProg = 0; waterBloom = 0; nightBlend = 0; holdTimer = 0;
     document.body.classList.remove('night');
-    if (artistPaths.length > 0) penPos = { ...artistPaths[0].pts[0] };
+    if (linePaths.length > 0) penPos = { ...linePaths[0].pts[0] };
   }
 
   // Larger, fuller tree placement now that bottom bar is moved to right gear!
@@ -767,7 +783,7 @@
       autoCycleBtn.classList.remove('active');
       targetIdx = idx;
       dots.forEach((b, i) => b.classList.toggle('active', i === idx));
-      if (stage === 'sketch') {
+      if (stage === 'lines' || stage === 'hatch') {
         rmCtx.fillStyle = '#000'; rmCtx.fillRect(0, 0, AW, AH);
         waterBloom = 1; stage = 'night';
         document.body.classList.add('night');
@@ -837,29 +853,40 @@
 
     const rect = getTreeRect();
 
-    // 2. Advance Human-Paced Drawing Sequence (Natural speed + Pen Lifts!)
+    // 2. Advance 2-Phase Human Artist Sketching ('lines' -> 'hatch' -> 'watercolor' -> 'night')
     let handLift = 0;
-    if (stage === 'sketch') {
-      guideProg = Math.min(1, guideProg + 0.022);
-      if (pathIdx >= artistPaths.length) {
-        rmCtx.fillStyle = '#000'; rmCtx.fillRect(0, 0, AW, AH);
-        stage = 'watercolor';
+    if (stage === 'lines' || stage === 'hatch') {
+      guideProg = Math.min(1, guideProg + 0.025);
+      const list = stage === 'lines' ? linePaths : hatchPaths;
+      if (pathIdx >= list.length) {
+        if (stage === 'lines') {
+          stage = 'hatch';
+          pathIdx = 0; ptIdx = 0;
+          penFrom = { ...penPos };
+          penTo = { ...hatchPaths[0].pts[0] };
+          penLiftT = 0.65;
+        } else {
+          rmCtx.fillStyle = '#000'; rmCtx.fillRect(0, 0, AW, AH);
+          stage = 'watercolor';
+        }
       } else if (penLiftT > 0) {
-        // Natural arched pen-lift movement to start of next stroke
-        penLiftT -= 0.085;
+        penLiftT -= 0.095;
         const u = 1 - Math.max(0, penLiftT);
         const ease = u * u * (3 - 2 * u);
         penPos.x = penFrom.x + (penTo.x - penFrom.x) * ease;
         penPos.y = penFrom.y + (penTo.y - penFrom.y) * ease;
         handLift = Math.sin(u * Math.PI);
       } else {
-        const path = artistPaths[pathIdx];
-        // Advance at organic human sketching rhythm (1-2 waypoints per frame)
-        const steps = Math.max(1, Math.round(path.speed * 0.25));
+        const path = list[pathIdx];
+        const steps = Math.max(1, Math.round(path.speed * 0.35));
         for (let k = 0; k < steps; k++) {
           if (ptIdx < path.pts.length) {
             const p = path.pts[ptIdx];
-            stampArtistBrush(p.x, p.y, path.r);
+            if (stage === 'lines') {
+              if (ptIdx > 0) drawGraphiteSegment(path.pts[ptIdx - 1], p);
+            } else {
+              stampHatchStroke(p.x, p.y, path.rx, path.ry, path.ang);
+            }
             penPos.x = p.x; penPos.y = p.y;
             if (Math.random() < 0.14) {
               emitSparks(rect.x + (p.x / AW) * rect.w, rect.y + (p.y / AH) * rect.h, 1, true);
@@ -868,24 +895,24 @@
           } else {
             pathIdx++;
             ptIdx = 0;
-            if (pathIdx < artistPaths.length) {
+            if (pathIdx < list.length) {
               penFrom = { ...penPos };
-              penTo = { ...artistPaths[pathIdx].pts[0] };
+              penTo = { ...list[pathIdx].pts[0] };
               const jump = Math.hypot(penTo.x - penFrom.x, penTo.y - penFrom.y);
-              if (jump > 20) penLiftT = Math.min(1.0, 0.35 + jump / 360);
+              if (jump > 22) penLiftT = Math.min(1.0, 0.32 + jump / 400);
             }
             break;
           }
         }
       }
     } else if (stage === 'watercolor') {
-      waterBloom = Math.min(1, waterBloom + 0.014);
+      waterBloom = Math.min(1, waterBloom + 0.015);
       if (waterBloom >= 1) {
         holdTimer += 0.016;
-        if (holdTimer > 1.2) {
+        if (holdTimer > 1.0) {
           stage = 'night';
           document.body.classList.add('night');
-          emitSparks(rect.x + rect.w * STAR_UV.x, rect.y + rect.h * STAR_UV.y, 45);
+          emitSparks(rect.x + rect.w * curTree.star.x, rect.y + rect.h * curTree.star.y, 45);
         }
       }
     } else if (stage === 'night') {
@@ -938,8 +965,16 @@
       ctx.restore();
     }
 
-    // 4. Act 1 & 2: Transparent-Paper Graphite Lines -> Transparent-Paper Watercolor (ZERO rectangular box!)
+    // 4. Act 1 & 2: Hand-drawn fine graphite outline + directional shading + watercolor bloom
     if (nightBlend < 0.995) {
+      // Draw persistent fine pencil outline strokes directly on paper during Stage 1A (fades smoothly once shaded)
+      if (waterBloom < 0.95) {
+        ctx.save();
+        ctx.globalAlpha = (1 - nightBlend) * (1 - waterBloom * 0.85) * 0.72;
+        ctx.drawImage(lineCanvas, rect.x, rect.y, rect.w, rect.h);
+        ctx.restore();
+      }
+
       sbCtx.clearRect(0, 0, AW, AH);
       sbCtx.globalCompositeOperation = 'source-over';
       sbCtx.drawImage(curAsset.p, 0, 0, AW, AH);
@@ -1045,13 +1080,13 @@
     }
 
     // 7. Artist Hand & Graphite Pencil during Act 1 Sketching
-    if (stage === 'sketch' || nightBlend < 0.15) {
+    if (stage === 'lines' || stage === 'hatch' || nightBlend < 0.15) {
       const px = rect.x + (penPos.x / AW) * rect.w;
       const py = rect.y + (penPos.y / AH) * rect.h;
       ctx.save();
-      ctx.globalAlpha = stage === 'sketch' ? 1 : Math.max(0, 1 - waterBloom * 3);
+      ctx.globalAlpha = (stage === 'lines' || stage === 'hatch') ? 1 : Math.max(0, 1 - waterBloom * 3);
       if (ctx.globalAlpha > 0.02) {
-        drawArtistHandAndPencil(px, py, stage === 'sketch' ? handLift : waterBloom * 2, Math.sin(time * 16) * 0.03);
+        drawArtistHandAndPencil(px, py, (stage === 'lines' || stage === 'hatch') ? handLift : waterBloom * 2, Math.sin(time * 16) * 0.03);
       }
       ctx.restore();
     }
