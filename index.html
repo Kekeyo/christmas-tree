@@ -188,6 +188,13 @@
 <div class="gear-dock" id="gearDock">
   <button class="gear-toggle" id="gearToggle" title="展开/收起控制面板">⚙️</button>
   <div class="gear-panel">
+    <div class="btn-group" title="切换 4 款圣诞树风格">
+      <button class="mini-btn active tree-btn" data-tree="0" title="1. 冰雪星辰">❄️</button>
+      <button class="mini-btn tree-btn" data-tree="1" title="2. 北欧麦芒">🌾</button>
+      <button class="mini-btn tree-btn" data-tree="2" title="3. 维多利亚">🎀</button>
+      <button class="mini-btn tree-btn" data-tree="3" title="4. 森系秘境">🌲</button>
+    </div>
+    <div class="sep"></div>
     <div class="swatches" title="切换灯光色调">
       <button class="swatch-dot active" data-idx="0" style="background: linear-gradient(135deg, #f5d77a, #b8871c);" title="暖金烛光"></button>
       <button class="swatch-dot" data-idx="1" style="background: linear-gradient(135deg, #6dc8ff, #153566);" title="冰雪蓝调"></button>
@@ -261,8 +268,8 @@
   window.addEventListener('resize', resize);
   resize();
 
-  // High-resolution 2x internal 3:4 artboard buffers (1536 x 2048) for crisp Retina rendering!
-  const AW = 1536, AH = 2048;
+  // High-resolution 3:4 artboard buffers (1296 x 1728) matching our 3x sharpened assets!
+  const AW = 1296, AH = 1728;
   const revealMask = document.createElement('canvas');
   revealMask.width = AW; revealMask.height = AH;
   const rmCtx = revealMask.getContext('2d');
@@ -273,42 +280,65 @@
   const sbCtx = sketchBuf.getContext('2d');
   sbCtx.imageSmoothingEnabled = true; sbCtx.imageSmoothingQuality = 'high';
 
-  const imgPencilLines = new Image();
-  const imgWaterClean = new Image();
-  const imgNightCutout = new Image();
-  let loaded = 0;
-
-  function onAssetLoad() {
-    loaded++;
-    if (loaded === 3) startSketch();
-  }
-  imgPencilLines.onload = onAssetLoad;
-  imgWaterClean.onload = onAssetLoad;
-  imgNightCutout.onload = onAssetLoad;
-  imgPencilLines.src = 'assets/tree-pencil-lines.png';
-  imgWaterClean.src = 'assets/tree-watercolor-clean.png';
-  imgNightCutout.src = 'assets/tree-cutout.png';
-
-  // Exact mapped ornament & light coordinates on the 3:4 artwork
-  const STAR_UV = { x: 0.498, y: 0.132 };
-  const LANTERNS = [
-    { x: 0.417, y: 0.488, phase: 0.2 },
-    { x: 0.636, y: 0.480, phase: 2.1 },
-    { x: 0.376, y: 0.753, phase: 4.3 }
+  // 4 Distinct Concept Trees with mapped star & lantern coordinates!
+  const TREES = [
+    {
+      name: '冰雪星辰',
+      star: { x: 0.500, y: 0.112 },
+      lanterns: [{ x: 0.305, y: 0.618, phase: 0.3 }, { x: 0.688, y: 0.515, phase: 2.2 }],
+      lights: [[0.44,0.34],[0.54,0.36],[0.41,0.44],[0.57,0.43],[0.38,0.54],[0.51,0.52],[0.62,0.55],[0.34,0.65],[0.48,0.66],[0.65,0.66]]
+    },
+    {
+      name: '北欧麦芒',
+      star: { x: 0.500, y: 0.115 },
+      lanterns: [{ x: 0.258, y: 0.642, phase: 0.5 }, { x: 0.664, y: 0.628, phase: 2.6 }],
+      lights: [[0.47,0.28],[0.54,0.32],[0.41,0.38],[0.56,0.40],[0.37,0.48],[0.52,0.49],[0.63,0.48],[0.35,0.59],[0.48,0.60],[0.60,0.61]]
+    },
+    {
+      name: '维多利亚',
+      star: { x: 0.500, y: 0.110 },
+      lanterns: [{ x: 0.405, y: 0.312, phase: 0.4 }, { x: 0.580, y: 0.495, phase: 1.9 }, { x: 0.335, y: 0.675, phase: 3.6 }],
+      lights: [[0.49,0.23],[0.45,0.34],[0.55,0.38],[0.39,0.47],[0.52,0.46],[0.61,0.53],[0.42,0.58],[0.56,0.62],[0.37,0.69],[0.66,0.68]]
+    },
+    {
+      name: '森系秘境',
+      star: { x: 0.500, y: 0.115 },
+      lanterns: [{ x: 0.462, y: 0.342, phase: 0.2 }, { x: 0.345, y: 0.575, phase: 2.1 }, { x: 0.715, y: 0.635, phase: 3.9 }],
+      lights: [[0.46,0.28],[0.55,0.31],[0.40,0.40],[0.58,0.41],[0.36,0.51],[0.51,0.52],[0.64,0.53],[0.32,0.64],[0.49,0.65],[0.66,0.66]]
+    }
   ];
-  const FAIRY_LIGHTS = [
-    [0.450, 0.305], [0.400, 0.325], [0.520, 0.335], [0.570, 0.355],
-    [0.395, 0.405], [0.445, 0.422], [0.525, 0.408], [0.555, 0.406], [0.590, 0.428],
-    [0.350, 0.485], [0.480, 0.485], [0.535, 0.482], [0.585, 0.495],
-    [0.255, 0.576], [0.310, 0.555], [0.420, 0.575], [0.495, 0.562], [0.620, 0.585], [0.730, 0.576],
-    [0.280, 0.650], [0.370, 0.635], [0.440, 0.655], [0.570, 0.642], [0.645, 0.655], [0.710, 0.640],
-    [0.305, 0.725], [0.420, 0.735], [0.520, 0.725], [0.625, 0.732], [0.700, 0.715]
-  ].map(([x, y], i) => ({ x, y, phase: i * 0.93, speed: 1.9 + (i % 5) * 0.42 }));
 
+  // Preload all 4 trees (pencil, water, night)
+  const treeAssets = TREES.map((_, i) => {
+    const p = new Image(), w = new Image(), n = new Image();
+    p.src = `assets/t${i + 1}-pencil.png`;
+    w.src = `assets/t${i + 1}-water.png`;
+    n.src = `assets/t${i + 1}-night.png`;
+    return { p, w, n, ready: false };
+  });
+
+  let activeTreeIdx = 0;
+  let started = false;
+  function checkReady() {
+    treeAssets.forEach((a) => {
+      if (!a.ready && a.p.complete && a.w.complete && a.n.complete && a.p.naturalWidth > 0) {
+        a.ready = true;
+      }
+    });
+    if (!started && treeAssets[0].ready) {
+      started = true;
+      startSketch();
+    }
+  }
+  treeAssets.forEach((a) => {
+    a.p.onload = checkReady; a.w.onload = checkReady; a.n.onload = checkReady;
+  });
+
+  const STAR_UV = { x: 0.500, y: 0.112 };
+  const LANTERNS = TREES[0].lanterns;
+  const FAIRY_LIGHTS = TREES[0].lights.map(([x, y], i) => ({ x, y, phase: i * 0.93, speed: 1.9 + (i % 5) * 0.42 }));
   const CRYSTAL_GLINTS = [
-    [0.495, 0.502], [0.504, 0.656], [0.600, 0.602], [0.368, 0.362],
-    [0.462, 0.386], [0.580, 0.382], [0.586, 0.696], [0.575, 0.782],
-    [0.312, 0.656], [0.472, 0.704]
+    [0.495, 0.48], [0.504, 0.62], [0.59, 0.56], [0.38, 0.38], [0.46, 0.36], [0.58, 0.66]
   ].map(([x, y], i) => ({ x, y, phase: i * 1.4 }));
 
   // 6 Luxury Gradient Palettes
@@ -343,19 +373,19 @@
   // =========================================================================
   const artistPaths = []; // Each: { pts: [{x,y},...], r: brushRadius, speed: px/frame }
   function addPath(rawPts, r = 24, speed = 7.5) {
-    // Subdivide smoothly in 2x artboard space (1536 x 2048)
-    const S = 2;
+    // Subdivide smoothly in 1296 x 1728 artboard space (scale 1.6875 from 768x1024)
+    const S = 1.6875;
     const pts = [];
     for (let i = 0; i < rawPts.length - 1; i++) {
       const a = { x: rawPts[i].x * S, y: rawPts[i].y * S };
       const b = { x: rawPts[i + 1].x * S, y: rawPts[i + 1].y * S };
       const dist = Math.hypot(b.x - a.x, b.y - a.y);
-      const steps = Math.max(2, Math.ceil(dist / 12));
+      const steps = Math.max(2, Math.ceil(dist / 10));
       for (let s = 0; s < steps; s++) {
         const u = s / steps;
         pts.push({
-          x: a.x + (b.x - a.x) * u + (Math.random() - 0.5) * 4.4,
-          y: a.y + (b.y - a.y) * u + (Math.random() - 0.5) * 4.4
+          x: a.x + (b.x - a.x) * u + (Math.random() - 0.5) * 3.6,
+          y: a.y + (b.y - a.y) * u + (Math.random() - 0.5) * 3.6
         });
       }
     }
@@ -718,11 +748,23 @@
     window.addEventListener(ev, unlockMusic, { once: true, passive: true });
   });
 
-  // Right-side Gear Menu Toggle
+  // Right-side Gear Menu & 4-Tree Switcher
   const gearDock = document.getElementById('gearDock');
   document.getElementById('gearToggle').addEventListener('click', (e) => {
     e.stopPropagation();
     gearDock.classList.toggle('open');
+  });
+
+  const treeBtns = Array.from(document.querySelectorAll('.tree-btn'));
+  treeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.tree);
+      if (!treeAssets[idx] || !treeAssets[idx].ready) return;
+      activeTreeIdx = idx;
+      treeBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+      gearDock.classList.remove('open');
+      startSketch();
+    });
   });
 
   // UI Controls
@@ -770,7 +812,9 @@
   function animate() {
     requestAnimationFrame(animate);
     time += 0.016;
-    if (loaded < 3) return;
+    const curAsset = treeAssets[activeTreeIdx];
+    const curTree = TREES[activeTreeIdx];
+    if (!curAsset || !curAsset.ready) return;
 
     // 1. Update 6-Color Smooth Gradient
     if (autoCycle) {
@@ -905,10 +949,10 @@
     if (nightBlend < 0.995) {
       sbCtx.clearRect(0, 0, AW, AH);
       sbCtx.globalCompositeOperation = 'source-over';
-      sbCtx.drawImage(imgPencilLines, 0, 0, AW, AH);
+      sbCtx.drawImage(curAsset.p, 0, 0, AW, AH);
       if (waterBloom > 0.01) {
         sbCtx.globalAlpha = waterBloom;
-        sbCtx.drawImage(imgWaterClean, 0, 0, AW, AH);
+        sbCtx.drawImage(curAsset.w, 0, 0, AW, AH);
         sbCtx.globalAlpha = 1;
       }
       sbCtx.globalCompositeOperation = 'destination-in';
@@ -925,7 +969,7 @@
     if (nightBlend > 0.005) {
       ctx.save();
       ctx.globalAlpha = nightBlend;
-      ctx.drawImage(imgNightCutout, rect.x, rect.y, rect.w, rect.h);
+      ctx.drawImage(curAsset.n, rect.x, rect.y, rect.w, rect.h);
 
       ctx.globalCompositeOperation = 'soft-light';
       const wash = ctx.createLinearGradient(0, 0, VW * 0.3, VH);
@@ -951,7 +995,7 @@
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
 
-      const sx = rect.x + rect.w * STAR_UV.x, sy = rect.y + rect.h * STAR_UV.y;
+      const sx = rect.x + rect.w * curTree.star.x, sy = rect.y + rect.h * curTree.star.y;
       const sp = 0.88 + 0.12 * Math.sin(time * 2.6);
       const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, rect.w * 0.17 * sp);
       sg.addColorStop(0, `rgba(255, 252, 236, ${0.32 * magic})`);
@@ -969,7 +1013,7 @@
       }
       ctx.restore();
 
-      LANTERNS.forEach((l) => {
+      curTree.lanterns.forEach((l) => {
         const lx = rect.x + rect.w * l.x, ly = rect.y + rect.h * l.y;
         const fl = 0.78 + 0.22 * Math.sin(time * 5.2 + l.phase) * Math.cos(time * 2.3 + l.phase);
         const lg = ctx.createRadialGradient(lx, ly, 2, lx, ly, rect.w * 0.072 * fl);
@@ -980,10 +1024,10 @@
         ctx.beginPath(); ctx.arc(lx, ly, rect.w * 0.072 * fl, 0, Math.PI * 2); ctx.fill();
       });
 
-      FAIRY_LIGHTS.forEach((f) => {
-        const fx = rect.x + rect.w * f.x, fy = rect.y + rect.h * f.y;
-        const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * f.speed + f.phase));
-        const rad = rect.w * (0.022 + tw * 0.024);
+      curTree.lights.forEach(([fxU, fyU], i) => {
+        const fx = rect.x + rect.w * fxU, fy = rect.y + rect.h * fyU;
+        const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * (1.9 + (i % 5) * 0.42) + i * 0.93));
+        const rad = rect.w * (0.024 + tw * 0.026);
         const fg = ctx.createRadialGradient(fx, fy, 1, fx, fy, rad);
         fg.addColorStop(0, `rgba(255, 253, 238, ${0.86 * tw * magic})`);
         fg.addColorStop(0.4, rgb(curCol.halo, 0.42 * tw * magic));
