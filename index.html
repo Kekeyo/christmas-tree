@@ -76,26 +76,7 @@
   .side-stamp .note { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; margin-top: 4px; }
   body.night .side-stamp { color: rgba(255, 232, 182, 0.42); }
 
-  /* Skip Animation floating pill (visible only while sketching/watercolor) */
-  .skip-pill {
-    position: fixed;
-    top: max(14px, env(safe-area-inset-top, 14px));
-    right: max(14px, env(safe-area-inset-right, 14px));
-    z-index: 26;
-    padding: 7px 14px;
-    border-radius: 999px;
-    background: rgba(46, 36, 26, 0.14);
-    border: 1px solid rgba(72, 56, 38, 0.24);
-    color: #3a2e22;
-    font-size: 12px;
-    letter-spacing: 0.5px;
-    cursor: pointer;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    transition: opacity 0.5s ease, transform 0.25s ease, background 0.25s ease;
-  }
-  .skip-pill:hover { background: rgba(46, 36, 26, 0.24); transform: translateY(-1px); }
-  .skip-pill.hidden { opacity: 0; pointer-events: none; transform: translateY(-6px); }
+  .skip-pill { display: none; }
 
   .footer-wish { display: none; }
 
@@ -208,7 +189,6 @@
   <div class="note">NOËL ATELIER</div>
 </div>
 
-<button class="skip-pill" id="skipBtn" title="跳过手绘直接点亮">⏩ 跳过动画</button>
 <div class="footer-wish">Especially for You · May your winter glow with warmth &amp; magic</div>
 
 <div class="gear-dock" id="gearDock">
@@ -231,6 +211,7 @@
     <div class="sep"></div>
     <div class="btn-group">
       <button class="mini-btn active" id="autoCycleBtn" title="自动渐变：开/关">🌈</button>
+      <button class="mini-btn" id="skipBtn" title="跳过动画直接点亮">⏩</button>
       <button class="mini-btn" id="replayBtn" title="重播手绘素描">✏️</button>
       <button class="mini-btn active" id="musicBtn" title="八音盒音乐：开/关">🔔</button>
     </div>
@@ -551,7 +532,7 @@
     nightBlend = 0.08;
     stage = 'night';
     document.body.classList.add('night');
-    skipBtn.classList.add('hidden');
+    gearDock.classList.remove('open');
     const r = getTreeRect();
     emitSparks(r.x + r.w * TREES[activeTreeIdx].star.x, r.y + r.h * TREES[activeTreeIdx].star.y, 48);
   }
