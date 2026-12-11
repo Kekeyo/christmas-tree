@@ -17,85 +17,72 @@
     touch-action: none;
   }
 
+  canvas#bgCanvas {
+    position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+    z-index: 1; pointer-events: none;
+  }
   canvas#scene {
     position: fixed; inset: 0; width: 100%; height: 100%; display: block;
-    cursor: pointer;
+    z-index: 3; cursor: pointer;
   }
 
-  /* Desktop Left Luxury Calligraphy */
+  /* Oversized Editorial Calligraphy layered BEHIND the Christmas Tree (z-index: 2) */
   .title-wrap {
     position: fixed;
-    left: clamp(28px, 5.5vw, 76px);
-    top: 50%;
-    transform: translateY(-56%);
-    z-index: 10;
+    left: 50%;
+    top: 23%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
     pointer-events: none;
-    max-width: min(32vw, 370px);
+    width: 94vw;
+    text-align: center;
     transition: opacity 1.2s ease, transform 1.2s ease;
   }
   .title-eyebrow {
     font-family: "Cormorant Garamond", "Georgia", serif;
-    font-size: clamp(10px, 1vw, 12px);
-    letter-spacing: 4px;
+    font-size: clamp(10px, 1.15vw, 14px);
+    letter-spacing: 6px;
     text-transform: uppercase;
-    color: rgba(72, 58, 42, 0.72);
-    margin-bottom: 8px;
+    color: rgba(72, 58, 42, 0.58);
+    margin-bottom: 6px;
     transition: color 1.4s ease;
   }
   .title-main {
     font-family: "Great Vibes", "Brush Script MT", "Segoe Script", "Apple Chancery", cursive;
-    font-size: clamp(44px, 5vw, 74px);
+    font-size: clamp(64px, 12.5vw, 176px);
     font-weight: 400;
-    line-height: 1.04;
-    color: #2f261e;
-    text-shadow: 0 2px 10px rgba(70, 52, 32, 0.08);
+    line-height: 1.02;
+    letter-spacing: 3px;
+    white-space: nowrap;
+    color: rgba(47, 38, 30, 0.72);
+    text-shadow: 0 2px 14px rgba(70, 52, 32, 0.08);
     transition: color 1.4s ease, text-shadow 1.4s ease;
   }
-  .title-divider {
-    display: flex; align-items: center; gap: 10px;
-    margin: 12px 0 10px;
-    opacity: 0.72;
-  }
-  .title-divider span.line {
-    height: 1px; width: 48px;
-    background: linear-gradient(90deg, transparent, rgba(168, 132, 62, 0.8), transparent);
-  }
-  .title-divider span.star { font-size: 11px; color: #c9a13b; }
-  .title-sub {
-    font-family: "Cormorant Garamond", "Georgia", "Songti SC", serif;
-    font-style: italic;
-    font-size: clamp(13px, 1.2vw, 16px);
-    line-height: 1.6;
-    letter-spacing: 0.5px;
-    color: rgba(82, 68, 52, 0.78);
-    transition: color 1.4s ease;
-  }
+  .title-divider, .title-sub { display: none; }
 
-  body.night .title-eyebrow { color: rgba(255, 224, 152, 0.8); }
+  body.night .title-eyebrow { color: rgba(255, 224, 152, 0.65); }
   body.night .title-main {
-    color: #fff8e6;
+    color: rgba(255, 246, 222, 0.88);
     text-shadow:
-      0 0 16px rgba(255, 218, 128, 0.78),
-      0 0 40px rgba(255, 190, 95, 0.4);
+      0 0 22px rgba(255, 218, 128, 0.65),
+      0 0 56px rgba(255, 190, 95, 0.35);
   }
-  body.night .title-sub { color: rgba(235, 240, 255, 0.78); }
 
   /* Right-side poetic stamp on wide screens */
   .side-stamp {
     position: fixed;
-    right: clamp(24px, 4.5vw, 68px);
-    top: 50%;
-    transform: translateY(-50%);
+    right: clamp(20px, 3.5vw, 52px);
+    bottom: 24px;
     z-index: 10;
     pointer-events: none;
     text-align: right;
     font-family: "Cormorant Garamond", "Georgia", serif;
     transition: color 1.4s ease;
-    color: rgba(75, 62, 46, 0.52);
+    color: rgba(75, 62, 46, 0.45);
   }
-  .side-stamp .year { font-size: clamp(28px, 3vw, 44px); font-weight: 400; letter-spacing: 6px; line-height: 1; }
-  .side-stamp .note { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; margin-top: 8px; }
-  body.night .side-stamp { color: rgba(255, 232, 182, 0.45); }
+  .side-stamp .year { font-size: clamp(22px, 2.2vw, 32px); font-weight: 400; letter-spacing: 4px; line-height: 1; }
+  .side-stamp .note { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; margin-top: 4px; }
+  body.night .side-stamp { color: rgba(255, 232, 182, 0.42); }
 
   /* Floating bottom control dock */
   .float-bar {
@@ -138,18 +125,9 @@
   /* Mobile Portrait & Tablet Layout Adaptation */
   @media (max-width: 960px), (orientation: portrait) {
     .side-stamp { display: none; }
-    .title-wrap {
-      left: 50%; top: max(14px, env(safe-area-inset-top, 14px));
-      transform: translateX(-50%);
-      text-align: center;
-      max-width: 92vw;
-      width: 100%;
-    }
-    .title-eyebrow { font-size: 9px; letter-spacing: 3px; margin-bottom: 2px; }
-    .title-main { font-size: clamp(32px, 8.5vw, 48px); line-height: 1.05; }
-    .title-main br { display: none; }
-    .title-divider { justify-content: center; margin: 4px 0 0; }
-    .title-sub { display: none; }
+    .title-wrap { top: 21%; }
+    .title-eyebrow { font-size: 9px; letter-spacing: 3.5px; margin-bottom: 2px; }
+    .title-main { font-size: clamp(50px, 14.5vw, 86px); }
 
     .float-bar {
       flex-wrap: wrap; justify-content: center;
@@ -163,18 +141,14 @@
 </head>
 <body>
 
-<canvas id="scene"></canvas>
+<canvas id="bgCanvas"></canvas>
 
 <div class="title-wrap">
   <div class="title-eyebrow">WINTER WONDERLAND · 2026</div>
-  <div class="title-main">Merry <br>Christmas</div>
-  <div class="title-divider">
-    <span class="line"></span>
-    <span class="star">✦</span>
-    <span class="line"></span>
-  </div>
-  <div class="title-sub">May the warmth of winter candlelight &amp; starlight stay with you always.</div>
+  <div class="title-main">Merry Christmas</div>
 </div>
+
+<canvas id="scene"></canvas>
 
 <div class="side-stamp">
   <div class="year">2026</div>
@@ -200,6 +174,8 @@
 
 <script>
 (() => {
+  const bgCanvas = document.getElementById('bgCanvas');
+  const bgCtx = bgCanvas.getContext('2d');
   const canvas = document.getElementById('scene');
   const ctx = canvas.getContext('2d');
   const dots = Array.from(document.querySelectorAll('.swatch-dot'));
@@ -239,10 +215,12 @@
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     VW = window.innerWidth;
     VH = window.innerHeight;
-    canvas.width = VW * dpr;
-    canvas.height = VH * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    paperPattern = ctx.createPattern(paperTile, 'repeat');
+    [bgCanvas, canvas].forEach((c) => {
+      c.width = VW * dpr;
+      c.height = VH * dpr;
+      c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+    });
+    paperPattern = bgCtx.createPattern(paperTile, 'repeat');
   }
   window.addEventListener('resize', resize);
   resize();
@@ -470,18 +448,18 @@
     if (artistPaths.length > 0) penPos = { ...artistPaths[0].pts[0] };
   }
 
-  // Responsive Mobile-First & Desktop Tree Placement
+  // Larger, bolder tree placement closer to the top!
   function getTreeRect() {
     const isPortrait = VW < 960 || VH > VW * 1.05;
-    const topPad = isPortrait ? Math.max(76, VH * 0.11) : 16;
-    const bottomPad = isPortrait ? 92 : 70;
-    const availH = Math.max(240, VH - topPad - bottomPad);
-    const maxW = isPortrait ? VW * 0.96 : VW * 0.54;
+    const topPad = isPortrait ? 0 : -Math.round(VH * 0.015);
+    const bottomPad = isPortrait ? 66 : 56;
+    const availH = Math.max(280, VH - topPad - bottomPad);
+    const maxW = isPortrait ? VW * 1.05 : VW * 0.68;
     let h = availH;
     let w = h * (3 / 4);
     if (w > maxW) { w = maxW; h = w * (4 / 3); }
     const x = (VW - w) * 0.5;
-    const y = topPad + (availH - h) * 0.5;
+    const y = topPad + (availH - h) * 0.42;
     return { x, y, w, h, isPortrait };
   }
 
@@ -509,72 +487,69 @@
     }
   }
 
-  // Draw Full-Screen Sketchbook Details (Subtle Binding Spine & Corner Framing on Paper!)
+  // Draw Full-Screen Sketchbook Details on bgCtx
   function drawSketchbookDetails(alpha) {
     if (alpha <= 0.01) return;
-    ctx.save();
-    ctx.globalAlpha = alpha;
+    bgCtx.save();
+    bgCtx.globalAlpha = alpha;
 
-    // Warm paper vignette
-    const vig = ctx.createRadialGradient(VW * 0.5, VH * 0.5, Math.min(VW, VH) * 0.28, VW * 0.5, VH * 0.5, Math.max(VW, VH) * 0.78);
+    const vig = bgCtx.createRadialGradient(VW * 0.5, VH * 0.5, Math.min(VW, VH) * 0.28, VW * 0.5, VH * 0.5, Math.max(VW, VH) * 0.78);
     vig.addColorStop(0, 'rgba(255, 250, 240, 0)');
     vig.addColorStop(1, 'rgba(138, 114, 80, 0.22)');
-    ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, VW, VH);
+    bgCtx.fillStyle = vig;
+    bgCtx.fillRect(0, 0, VW, VH);
 
-    // Subtle sketchbook margin rule & left spiral/stitch spine on desktop
-    ctx.strokeStyle = 'rgba(120, 98, 72, 0.13)';
-    ctx.lineWidth = 1;
+    bgCtx.strokeStyle = 'rgba(120, 98, 72, 0.13)';
+    bgCtx.lineWidth = 1;
     const pad = VW < 760 ? 14 : 24;
-    ctx.strokeRect(pad, pad, VW - pad * 2, VH - pad * 2);
+    bgCtx.strokeRect(pad, pad, VW - pad * 2, VH - pad * 2);
 
     if (VW >= 760) {
-      // Subtle sketchbook spine shadow on the far left
-      const spine = ctx.createLinearGradient(0, 0, 34, 0);
+      const spine = bgCtx.createLinearGradient(0, 0, 34, 0);
       spine.addColorStop(0, 'rgba(110, 88, 62, 0.16)');
       spine.addColorStop(1, 'rgba(110, 88, 62, 0)');
-      ctx.fillStyle = spine;
-      ctx.fillRect(0, 0, 34, VH);
+      bgCtx.fillStyle = spine;
+      bgCtx.fillRect(0, 0, 34, VH);
     }
-    ctx.restore();
+    bgCtx.restore();
   }
 
   function drawForestBackdrop(time, alpha, rect) {
     if (alpha <= 0.01) return;
-    ctx.save();
-    ctx.globalAlpha = alpha;
+    bgCtx.save();
+    bgCtx.globalAlpha = alpha;
 
     for (const s of bgStars) {
       const a = 0.2 + 0.65 * (0.5 + 0.5 * Math.sin(time * 2.1 + s.p));
-      ctx.fillStyle = `rgba(240, 246, 255, ${a})`;
-      ctx.beginPath(); ctx.arc(s.x * VW, s.y * VH, s.r, 0, Math.PI * 2); ctx.fill();
+      bgCtx.fillStyle = `rgba(240, 246, 255, ${a})`;
+      bgCtx.beginPath(); bgCtx.arc(s.x * VW, s.y * VH, s.r, 0, Math.PI * 2); bgCtx.fill();
     }
 
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
+    bgCtx.save();
+    bgCtx.globalCompositeOperation = 'lighter';
     for (const b of cabinBokeh) {
       const pulse = 0.6 + 0.4 * Math.sin(time * 1.4 + b.p);
       const bx = b.x * VW, by = b.y * VH;
-      const g = ctx.createRadialGradient(bx, by, 0, bx, by, b.r);
+      const g = bgCtx.createRadialGradient(bx, by, 0, bx, by, b.r);
       g.addColorStop(0, rgb(curCol.halo, 0.14 * pulse));
       g.addColorStop(0.55, rgb(curCol.washTop, 0.05 * pulse));
       g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(bx, by, b.r, 0, Math.PI * 2); ctx.fill();
+      bgCtx.fillStyle = g;
+      bgCtx.beginPath(); bgCtx.arc(bx, by, b.r, 0, Math.PI * 2); bgCtx.fill();
     }
-    ctx.restore();
+    bgCtx.restore();
 
     const drawPine = (px, baseY, h, w, col) => {
-      ctx.fillStyle = col;
-      ctx.beginPath();
-      ctx.moveTo(px, baseY - h);
-      ctx.lineTo(px - w * 0.38, baseY - h * 0.56); ctx.lineTo(px - w * 0.22, baseY - h * 0.56);
-      ctx.lineTo(px - w * 0.48, baseY - h * 0.26); ctx.lineTo(px - w * 0.30, baseY - h * 0.26);
-      ctx.lineTo(px - w * 0.56, baseY); ctx.lineTo(px + w * 0.56, baseY);
-      ctx.lineTo(px + w * 0.30, baseY - h * 0.26); ctx.lineTo(px + w * 0.48, baseY - h * 0.26);
-      ctx.lineTo(px + w * 0.22, baseY - h * 0.56); ctx.lineTo(px + w * 0.38, baseY - h * 0.56);
-      ctx.closePath();
-      ctx.fill();
+      bgCtx.fillStyle = col;
+      bgCtx.beginPath();
+      bgCtx.moveTo(px, baseY - h);
+      bgCtx.lineTo(px - w * 0.38, baseY - h * 0.56); bgCtx.lineTo(px - w * 0.22, baseY - h * 0.56);
+      bgCtx.lineTo(px - w * 0.48, baseY - h * 0.26); bgCtx.lineTo(px - w * 0.30, baseY - h * 0.26);
+      bgCtx.lineTo(px - w * 0.56, baseY); bgCtx.lineTo(px + w * 0.56, baseY);
+      bgCtx.lineTo(px + w * 0.30, baseY - h * 0.26); bgCtx.lineTo(px + w * 0.48, baseY - h * 0.26);
+      bgCtx.lineTo(px + w * 0.22, baseY - h * 0.56); bgCtx.lineTo(px + w * 0.38, baseY - h * 0.56);
+      bgCtx.closePath();
+      bgCtx.fill();
     };
     const groundY = rect.y + rect.h * 0.93;
     const farCol = 'rgba(10, 18, 34, 0.48)';
@@ -587,25 +562,25 @@
     drawPine(VW * 0.87, groundY, VH * 0.32 * pScale, 92 * pScale, farCol);
     drawPine(VW * 0.78, groundY, VH * 0.22 * pScale, 72 * pScale, farCol);
 
-    const snowHill = ctx.createLinearGradient(0, groundY - 24, 0, VH);
+    const snowHill = bgCtx.createLinearGradient(0, groundY - 24, 0, VH);
     snowHill.addColorStop(0, 'rgba(20, 32, 54, 0)');
     snowHill.addColorStop(0.25, 'rgba(28, 44, 72, 0.36)');
     snowHill.addColorStop(1, rgb(curCol.bgEdge, 0.95));
-    ctx.fillStyle = snowHill;
-    ctx.fillRect(0, groundY - 24, VW, VH - (groundY - 24));
+    bgCtx.fillStyle = snowHill;
+    bgCtx.fillRect(0, groundY - 24, VW, VH - (groundY - 24));
 
-    const poolG = ctx.createRadialGradient(
+    const poolG = bgCtx.createRadialGradient(
       rect.x + rect.w * 0.5, rect.y + rect.h * 0.90, 10,
       rect.x + rect.w * 0.5, rect.y + rect.h * 0.90, rect.w * 0.48
     );
     poolG.addColorStop(0, rgb(curCol.halo, 0.22));
     poolG.addColorStop(0.55, rgb(curCol.washBot, 0.08));
     poolG.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = poolG;
-    ctx.beginPath();
-    ctx.ellipse(rect.x + rect.w * 0.5, rect.y + rect.h * 0.90, rect.w * 0.48, rect.h * 0.065, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    bgCtx.fillStyle = poolG;
+    bgCtx.beginPath();
+    bgCtx.ellipse(rect.x + rect.w * 0.5, rect.y + rect.h * 0.90, rect.w * 0.48, rect.h * 0.065, 0, 0, Math.PI * 2);
+    bgCtx.fill();
+    bgCtx.restore();
   }
 
   // Illustrated Artist Hand & Graphite Pencil with Natural Pen-Lift Height!
@@ -828,25 +803,30 @@
       nightBlend = Math.min(1, nightBlend + 0.02);
     }
 
-    // 3. Full-Bleed Sketchbook Paper Background -> 6-Color Winter Night Sky
-    ctx.globalCompositeOperation = 'source-over';
+    // 3. Full-Bleed Sketchbook Paper Background -> 6-Color Winter Night Sky (on bgCanvas behind Merry Christmas!)
+    bgCtx.clearRect(0, 0, VW, VH);
+    bgCtx.globalCompositeOperation = 'source-over';
     if (nightBlend < 0.995) {
-      ctx.fillStyle = paperPattern || '#f2eadb';
-      ctx.fillRect(0, 0, VW, VH);
+      bgCtx.fillStyle = paperPattern || '#f2eadb';
+      bgCtx.fillRect(0, 0, VW, VH);
       drawSketchbookDetails(1 - nightBlend);
     }
     if (nightBlend > 0.005) {
-      ctx.save();
-      ctx.globalAlpha = nightBlend;
-      const bgG = ctx.createRadialGradient(VW * 0.5, VH * 0.46, 30, VW * 0.5, VH * 0.5, Math.max(VW, VH) * 0.78);
+      bgCtx.save();
+      bgCtx.globalAlpha = nightBlend;
+      const bgG = bgCtx.createRadialGradient(VW * 0.5, VH * 0.46, 30, VW * 0.5, VH * 0.5, Math.max(VW, VH) * 0.78);
       bgG.addColorStop(0, rgb(curCol.bgCenter));
       bgG.addColorStop(1, rgb(curCol.bgEdge));
-      ctx.fillStyle = bgG;
-      ctx.fillRect(0, 0, VW, VH);
-      ctx.restore();
+      bgCtx.fillStyle = bgG;
+      bgCtx.fillRect(0, 0, VW, VH);
+      bgCtx.restore();
     }
 
     drawForestBackdrop(time, nightBlend, rect);
+
+    // Clear Foreground Tree Canvas (transparent over bgCanvas + Merry Christmas!)
+    ctx.clearRect(0, 0, VW, VH);
+    ctx.globalCompositeOperation = 'source-over';
 
     // Subtle drafting construction guides on sketchbook paper during Act 1
     const guideFade = Math.max(0, 1 - waterBloom * 1.15 - nightBlend);
